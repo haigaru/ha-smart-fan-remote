@@ -23,6 +23,7 @@ from homeassistant.helpers.translation import async_get_translations
 from homeassistant.util import slugify
 
 from .const import (
+    ALL_COMMANDS,
     CONF_BRAND,
     CONF_CODE_DEVICE,
     CONF_CODES,
@@ -139,7 +140,7 @@ class SettingsSteps:
                 vol.Required(CONF_COMMAND_TYPE, default="ir"): _select(
                     ["ir", "rf"], CONF_COMMAND_TYPE
                 ),
-                vol.Optional(CONF_CODE_DEVICE): sel.TextSelector(),
+                vol.Optional(CONF_CODE_DEVICE): await self._code_set_selector(),
             }
         )
         return self.async_show_form(
@@ -358,18 +359,47 @@ class SettingsSteps:
             },
         )
 
+    async def _broadlink_storage(self, unique_id: str) -> dict[str, dict[str, Any]]:
+        """Các bộ mã của một cục Broadlink: {tên bộ: {lệnh: mã}}."""
+        try:
+            stored = await Store(
+                self.hass, 1, f"broadlink_remote_{unique_id}_codes"
+            ).async_load()
+        except (HomeAssistantError, NotImplementedError):
+            return {}  # Broadlink đổi cách lưu: ô để trống, lệnh vẫn gửi theo tên
+        return stored if isinstance(stored, dict) else {}
+
+    async def _code_set_selector(self) -> sel.Selector:
+        """Danh sách bộ mã quạt đã học để chọn, vẫn gõ được tên mới."""
+        counts: dict[str, int] = {}
+        for entity in list(er.async_get(self.hass).entities.values()):
+            if entity.domain != "remote" or entity.platform != "broadlink":
+                continue
+            for name, codes in (
+                await self._broadlink_storage(entity.unique_id)
+            ).items():
+                if found := len(ALL_COMMANDS & set(codes)):
+                    counts[name] = max(found, counts.get(name, 0))
+        if not counts:
+            return sel.TextSelector()
+        return sel.SelectSelector(
+            sel.SelectSelectorConfig(
+                options=[
+                    sel.SelectOptionDict(value=name, label=f"{name} ({count})")
+                    for name, count in sorted(counts.items(), key=lambda i: -i[1])
+                ],
+                custom_value=True,
+                mode=sel.SelectSelectorMode.DROPDOWN,
+            )
+        )
+
     async def _broadlink_codes(self, commands: list[str]) -> dict[str, str]:
         """Đọc (không ghi) các mã Broadlink đã lưu cho bộ mã này."""
         entity = er.async_get(self.hass).async_get(self.conf[CONF_REMOTE])
         if entity is None or entity.platform != "broadlink":
             return {}
-        try:
-            stored = await Store(
-                self.hass, 1, f"broadlink_remote_{entity.unique_id}_codes"
-            ).async_load()
-        except (HomeAssistantError, NotImplementedError):
-            return {}  # Broadlink đổi cách lưu: ô để trống, lệnh vẫn gửi theo tên
-        learned = (stored or {}).get(self.conf[CONF_CODE_DEVICE], {})
+        stored = await self._broadlink_storage(entity.unique_id)
+        learned = stored.get(self.conf[CONF_CODE_DEVICE], {})
         codes = {}
         for command in commands:
             try:

@@ -14,13 +14,13 @@
           "fan_type": "Fan type",
           "remote": "Broadlink transmitter",
           "command_type": "Remote type",
-          "code_device": "Code set name in Broadlink",
+          "code_device": "Learned code set (if any)",
           "model": "Fan model"
         },
         "data_description": {
           "brand": "Label only. You can type another name.",
           "remote": "IR remotes need a transmitter in the same room as the fan.",
-          "code_device": "Leave empty to use the fan name. To reuse commands you already learned, enter that exact device name.",
+          "code_device": "If this fan's buttons were learned before, choose the set here and skip learning. The number in brackets is how many buttons it has. Leave empty for a new fan.",
           "model": "Optional, for example F-409M. Shown on the device page."
         }
       },
@@ -157,7 +157,7 @@
       "learning": "Getting ready to learn **{command}** ({left} left)...",
       "press_ir": "👉 **Press** the **{command}** button **once** on the remote ({left} left).\n\nPoint the remote at the Broadlink from 5–10 cm. You have 30 seconds.",
       "hold_rf": "👉 Round 1 of 2: **hold** the **{command}** button on the remote ({left} left).\n\nKeep the remote next to the Broadlink and hold until this message changes. You have 30 seconds.",
-      "press_rf": "👉 Round 2 of 2: **let go**, then **press** the **{command}** button **once** ({left} left).\n\nYou have 30 seconds."
+      "press_rf": "👉 Round 2 of 2: **let go**, then **tap** the **{command}** button **a few times**, about 1 second apart ({left} left).\n\nKeep the remote next to the Broadlink. You have 30 seconds."
     }
   },
   "options": {
@@ -179,13 +179,13 @@
           "fan_type": "Fan type",
           "remote": "Broadlink transmitter",
           "command_type": "Remote type",
-          "code_device": "Code set name in Broadlink",
+          "code_device": "Learned code set (if any)",
           "model": "Fan model"
         },
         "data_description": {
           "brand": "Label only. You can type another name.",
           "remote": "IR remotes need a transmitter in the same room as the fan.",
-          "code_device": "Leave empty to use the fan name. To reuse commands you already learned, enter that exact device name.",
+          "code_device": "If this fan's buttons were learned before, choose the set here and skip learning. The number in brackets is how many buttons it has. Leave empty for a new fan.",
           "model": "Optional, for example F-409M. Shown on the device page."
         }
       },
@@ -342,7 +342,7 @@
       "learning": "Getting ready to learn **{command}** ({left} left)...",
       "press_ir": "👉 **Press** the **{command}** button **once** on the remote ({left} left).\n\nPoint the remote at the Broadlink from 5–10 cm. You have 30 seconds.",
       "hold_rf": "👉 Round 1 of 2: **hold** the **{command}** button on the remote ({left} left).\n\nKeep the remote next to the Broadlink and hold until this message changes. You have 30 seconds.",
-      "press_rf": "👉 Round 2 of 2: **let go**, then **press** the **{command}** button **once** ({left} left).\n\nYou have 30 seconds."
+      "press_rf": "👉 Round 2 of 2: **let go**, then **tap** the **{command}** button **a few times**, about 1 second apart ({left} left).\n\nKeep the remote next to the Broadlink. You have 30 seconds."
     },
     "error": {
       "no_way_to_turn_off": "There is no way to turn the fan off: turn on the Off or Power button, or choose a power switch.",

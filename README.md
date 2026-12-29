@@ -59,7 +59,7 @@ Then go to **Settings → Devices & services → Add integration → Smart Fan R
 
 ## Reusing learned commands
 
-In **Code set name in Broadlink**, enter the exact `device` name you used when learning. Commands must have these names:
+In **Learned code set**, choose the `device` name you used when learning. Commands must have these names:
 
 | Button | Command | Button | Command |
 |---|---|---|---|

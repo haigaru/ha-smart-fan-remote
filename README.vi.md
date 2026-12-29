@@ -56,7 +56,7 @@ Sau đó vào **Cài đặt → Thiết bị & dịch vụ → Thêm tích hợp
 
 ## Dùng lại lệnh đã học
 
-Ở ô **Tên bộ mã trong Broadlink**, nhập đúng tên `device` đã dùng khi học. Các lệnh cần có tên như sau:
+Ở ô **Bộ mã đã học**, chọn tên `device` đã dùng khi học. Các lệnh cần có tên như sau:
 
 | Nút | Tên lệnh | Nút | Tên lệnh |
 |---|---|---|---|

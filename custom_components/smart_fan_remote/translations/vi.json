@@ -14,13 +14,13 @@
           "fan_type": "Loại quạt",
           "remote": "Bộ phát Broadlink",
           "command_type": "Loại remote",
-          "code_device": "Tên bộ mã trong Broadlink",
+          "code_device": "Bộ mã đã học (nếu có)",
           "model": "Model quạt"
         },
         "data_description": {
           "brand": "Chỉ để ghi nhãn. Gõ được tên khác.",
           "remote": "Remote IR cần bộ phát cùng phòng với quạt.",
-          "code_device": "Để trống thì lấy theo tên quạt. Nếu đã học lệnh từ trước, nhập đúng tên cũ (ví dụ quat_tran_pb) để dùng lại.",
+          "code_device": "Quạt đã học lệnh từ trước thì chọn bộ mã ở đây, không cần học lại. Số trong ngoặc là số nút đã có. Quạt mới thì để trống.",
           "model": "Không bắt buộc, ví dụ F-409M. Hiện ở trang thiết bị."
         }
       },
@@ -157,7 +157,7 @@
       "learning": "Đang chuẩn bị học nút **{command}** (còn {left} nút)...",
       "press_ir": "👉 **Bấm nhanh một lần** nút **{command}** trên remote (còn {left} nút).\n\nChĩa remote vào cục Broadlink, cách 5–10 cm. Có 30 giây để bấm.",
       "hold_rf": "👉 Lượt 1/2: **giữ** nút **{command}** trên remote (còn {left} nút).\n\nĐể remote sát cục Broadlink và giữ đến khi dòng này đổi. Có 30 giây.",
-      "press_rf": "👉 Lượt 2/2: **thả ra**, rồi **bấm nhanh một lần** nút **{command}** (còn {left} nút).\n\nCó 30 giây để bấm."
+      "press_rf": "👉 Lượt 2/2: **thả ra**, rồi **bấm nhanh vài lần** nút **{command}**, mỗi lần cách nhau khoảng 1 giây (còn {left} nút).\n\nĐể remote sát cục Broadlink. Có 30 giây."
     }
   },
   "options": {
@@ -179,13 +179,13 @@
           "fan_type": "Loại quạt",
           "remote": "Bộ phát Broadlink",
           "command_type": "Loại remote",
-          "code_device": "Tên bộ mã trong Broadlink",
+          "code_device": "Bộ mã đã học (nếu có)",
           "model": "Model quạt"
         },
         "data_description": {
           "brand": "Chỉ để ghi nhãn. Gõ được tên khác.",
           "remote": "Remote IR cần bộ phát cùng phòng với quạt.",
-          "code_device": "Để trống thì lấy theo tên quạt. Nếu đã học lệnh từ trước, nhập đúng tên cũ (ví dụ quat_tran_pb) để dùng lại.",
+          "code_device": "Quạt đã học lệnh từ trước thì chọn bộ mã ở đây, không cần học lại. Số trong ngoặc là số nút đã có. Quạt mới thì để trống.",
           "model": "Không bắt buộc, ví dụ F-409M. Hiện ở trang thiết bị."
         }
       },
@@ -342,7 +342,7 @@
       "learning": "Đang chuẩn bị học nút **{command}** (còn {left} nút)...",
       "press_ir": "👉 **Bấm nhanh một lần** nút **{command}** trên remote (còn {left} nút).\n\nChĩa remote vào cục Broadlink, cách 5–10 cm. Có 30 giây để bấm.",
       "hold_rf": "👉 Lượt 1/2: **giữ** nút **{command}** trên remote (còn {left} nút).\n\nĐể remote sát cục Broadlink và giữ đến khi dòng này đổi. Có 30 giây.",
-      "press_rf": "👉 Lượt 2/2: **thả ra**, rồi **bấm nhanh một lần** nút **{command}** (còn {left} nút).\n\nCó 30 giây để bấm."
+      "press_rf": "👉 Lượt 2/2: **thả ra**, rồi **bấm nhanh vài lần** nút **{command}**, mỗi lần cách nhau khoảng 1 giây (còn {left} nút).\n\nĐể remote sát cục Broadlink. Có 30 giây."
     },
     "error": {
       "no_way_to_turn_off": "Chưa có cách tắt quạt: bật nút Tắt, bật nút Bật/tắt chung hoặc chọn công tắc nguồn.",

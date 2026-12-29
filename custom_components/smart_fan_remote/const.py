@@ -51,6 +51,24 @@ CMD_UP = "tang"
 CMD_DOWN = "giam"
 CMD_CYCLE = "toc_do"
 
+# Mọi tên lệnh mà component có thể dùng, để nhận ra bộ mã nào là của quạt.
+ALL_COMMANDS = {
+    F_ON,
+    F_OFF,
+    F_TOGGLE,
+    F_FORWARD,
+    F_BACKWARD,
+    F_REVERSE,
+    F_NATURAL,
+    F_BREEZE,
+    F_SWING,
+    F_LIGHT,
+    CMD_UP,
+    CMD_DOWN,
+    CMD_CYCLE,
+    *(f"toc_do_{i}" for i in range(1, 13)),
+}
+
 PRESETS = {"natural": F_NATURAL, "breeze": F_BREEZE}
 
 _POWER = [F_ON, F_OFF, F_TOGGLE]

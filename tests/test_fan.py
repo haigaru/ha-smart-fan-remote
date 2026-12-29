@@ -283,3 +283,14 @@ async def test_direction_needs_both_buttons(hass):
     c=lambda on:{"speed_mode":"direct","speed_count":6,"remember_speed":True,"press_delay":0.5,"features":{k:k in on for k in FEATURES_BY_TYPE["quat_tran"]}}
     r=await f.async_configure(r["flow_id"],c(["tat","thuan"])); assert r["errors"]=={"base":"direction_pair"}
     r=await f.async_configure(r["flow_id"],c(["tat","thuan","nguoc"])); assert r["step_id"]=="codes" and {"thuan","nguoc"}<={str(k) for k in r["data_schema"].schema}
+
+async def test_code_sets_are_listed(hass, hass_storage):
+    er.async_get(hass).async_get_or_create("remote","broadlink","aabb",suggested_object_id="rm"); hass.states.async_set("remote.rm","on")
+    key="broadlink_remote_aabb_codes"; full={f"toc_do_{i}":RF for i in range(1,7)}|{"thuan":RF,"nguoc":RF,"tu_nhien":RF}
+    hass_storage[key]={"version":1,"key":key,"data":{"rem_cua":{"mo":RF},"quat_tran_pb":{"thuan":RF},"quat_tran_pk":full}}
+    f=hass.config_entries.flow; r=await f.async_init(DOMAIN,context={"source":"user"}); r=await f.async_configure(r["flow_id"],{"name":"Q"})
+    assert [o["value"] for o in r["data_schema"].schema["code_device"].config["options"]]==["quat_tran_pk","quat_tran_pb"]
+    r=await f.async_configure(r["flow_id"],{"brand":"A","fan_type":"quat_tran","remote":"remote.rm","command_type":"rf","code_device":"quat_tran_pk"})
+    r=await f.async_configure(r["flow_id"],{"speed_mode":"direct","speed_count":6,"remember_speed":True,"press_delay":0.5,"features":{k:k in("tat","thuan","nguoc","tu_nhien") for k in FEATURES_BY_TYPE["quat_tran"]}})
+    filled={str(k) for k in r["data_schema"].schema if (k.description or {}).get("suggested_value") and not str(k).startswith("learn_")}
+    assert filled==set(full)
