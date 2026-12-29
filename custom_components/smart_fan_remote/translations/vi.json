@@ -15,13 +15,15 @@
           "remote": "Bộ phát Broadlink",
           "command_type": "Loại remote",
           "code_device": "Bộ mã đã học (nếu có)",
-          "model": "Model quạt"
+          "model": "Model quạt",
+          "rf_frequency": "Tần số RF (MHz)"
         },
         "data_description": {
           "brand": "Chỉ để ghi nhãn. Gõ được tên khác.",
           "remote": "Remote IR cần bộ phát cùng phòng với quạt.",
           "code_device": "Quạt đã học lệnh từ trước thì chọn bộ mã ở đây, không cần học lại. Số trong ngoặc là số nút đã có. Quạt mới thì để trống.",
-          "model": "Không bắt buộc, ví dụ F-409M. Hiện ở trang thiết bị."
+          "model": "Không bắt buộc, ví dụ F-409M. Hiện ở trang thiết bị.",
+          "rf_frequency": "Chỉ dùng cho remote RF. Đa số remote là 433.92, một số là 315."
         }
       },
       "control": {
@@ -151,13 +153,14 @@
       "no_power_attribute": "Công tắc này không có thuộc tính nào dạng số để đo công suất.",
       "learn_failed": "Chưa học được: {error}",
       "rf_not_supported": "Cục Broadlink này không phát được sóng RF. Chọn dòng Pro (RM Pro, RM4 Pro).",
-      "direction_pair": "Gió thuận và gió ngược phải bật cả hai. Remote chỉ có một nút thì dùng mục Đảo chiều."
+      "direction_pair": "Gió thuận và gió ngược phải bật cả hai. Remote chỉ có một nút thì dùng mục Đảo chiều.",
+      "no_signal_ir": "Không nhận được tín hiệu trong 30 giây. Chĩa remote thẳng vào cục Broadlink, cách 5–10 cm rồi học lại.",
+      "no_signal_rf": "Không nhận được sóng ở {frequency} MHz trong 30 giây. Cầm remote sát cục Broadlink rồi học lại. Vẫn không được thì đổi tần số sang 315 ở phần Sửa thông số.",
+      "invalid_frequency": "Tần số phải là số từ 300 đến 950 (MHz)."
     },
     "progress": {
-      "learning": "Đang chuẩn bị học nút **{command}** (còn {left} nút)...",
-      "press_ir": "👉 **Bấm nhanh một lần** nút **{command}** trên remote (còn {left} nút).\n\nChĩa remote vào cục Broadlink, cách 5–10 cm. Có 30 giây để bấm.",
-      "hold_rf": "👉 Lượt 1/2: **giữ** nút **{command}** trên remote (còn {left} nút).\n\nĐể remote sát cục Broadlink và giữ đến khi dòng này đổi. Có 30 giây.",
-      "press_rf": "👉 Lượt 2/2: **thả ra**, rồi **bấm nhanh vài lần** nút **{command}**, mỗi lần cách nhau khoảng 1 giây (còn {left} nút).\n\nĐể remote sát cục Broadlink. Có 30 giây."
+      "press_ir": "👉 **Bấm nhanh một lần** nút **{command}** trên remote (còn {left} nút).\n\nChĩa remote vào cục Broadlink, cách 5–10 cm. Có 30 giây.\n\n{done}",
+      "press_rf": "👉 **Bấm nhanh một lần** nút **{command}** trên remote (còn {left} nút).\n\nCầm remote sát cục Broadlink. Chưa thấy đổi thì bấm lại. Có 30 giây.\n\n{done}"
     }
   },
   "options": {
@@ -166,8 +169,7 @@
         "title": "Smart Fan Remote",
         "menu_options": {
           "features": "Bật/tắt chức năng",
-          "codes": "Gán mã cho nút",
-          "learn": "Học lệnh từ remote",
+          "codes": "Gán mã hoặc học lệnh",
           "test": "Thử lệnh",
           "device": "Sửa thông số"
         }
@@ -180,13 +182,15 @@
           "remote": "Bộ phát Broadlink",
           "command_type": "Loại remote",
           "code_device": "Bộ mã đã học (nếu có)",
-          "model": "Model quạt"
+          "model": "Model quạt",
+          "rf_frequency": "Tần số RF (MHz)"
         },
         "data_description": {
           "brand": "Chỉ để ghi nhãn. Gõ được tên khác.",
           "remote": "Remote IR cần bộ phát cùng phòng với quạt.",
           "code_device": "Quạt đã học lệnh từ trước thì chọn bộ mã ở đây, không cần học lại. Số trong ngoặc là số nút đã có. Quạt mới thì để trống.",
-          "model": "Không bắt buộc, ví dụ F-409M. Hiện ở trang thiết bị."
+          "model": "Không bắt buộc, ví dụ F-409M. Hiện ở trang thiết bị.",
+          "rf_frequency": "Chỉ dùng cho remote RF. Đa số remote là 433.92, một số là 315."
         }
       },
       "control": {
@@ -323,13 +327,6 @@
           "nguoc": "Gió ngược"
         }
       },
-      "learn": {
-        "title": "Học lệnh",
-        "description": "Chọn các nút cần học rồi bấm Gửi. HA sẽ hỏi lần lượt từng nút.",
-        "data": {
-          "commands": "Nút cần học"
-        }
-      },
       "test": {
         "title": "Thử lệnh",
         "description": "Chọn một nút rồi bấm Gửi để phát thử. Thử lệnh không đổi trạng thái trong HA. Bỏ trống và bấm Gửi để quay lại.",
@@ -339,10 +336,8 @@
       }
     },
     "progress": {
-      "learning": "Đang chuẩn bị học nút **{command}** (còn {left} nút)...",
-      "press_ir": "👉 **Bấm nhanh một lần** nút **{command}** trên remote (còn {left} nút).\n\nChĩa remote vào cục Broadlink, cách 5–10 cm. Có 30 giây để bấm.",
-      "hold_rf": "👉 Lượt 1/2: **giữ** nút **{command}** trên remote (còn {left} nút).\n\nĐể remote sát cục Broadlink và giữ đến khi dòng này đổi. Có 30 giây.",
-      "press_rf": "👉 Lượt 2/2: **thả ra**, rồi **bấm nhanh vài lần** nút **{command}**, mỗi lần cách nhau khoảng 1 giây (còn {left} nút).\n\nĐể remote sát cục Broadlink. Có 30 giây."
+      "press_ir": "👉 **Bấm nhanh một lần** nút **{command}** trên remote (còn {left} nút).\n\nChĩa remote vào cục Broadlink, cách 5–10 cm. Có 30 giây.\n\n{done}",
+      "press_rf": "👉 **Bấm nhanh một lần** nút **{command}** trên remote (còn {left} nút).\n\nCầm remote sát cục Broadlink. Chưa thấy đổi thì bấm lại. Có 30 giây.\n\n{done}"
     },
     "error": {
       "no_way_to_turn_off": "Chưa có cách tắt quạt: bật nút Tắt, bật nút Bật/tắt chung hoặc chọn công tắc nguồn.",
@@ -354,7 +349,10 @@
       "send_failed": "Không gửi được: {error}",
       "no_power_attribute": "Công tắc này không có thuộc tính nào dạng số để đo công suất.",
       "rf_not_supported": "Cục Broadlink này không phát được sóng RF. Chọn dòng Pro (RM Pro, RM4 Pro).",
-      "direction_pair": "Gió thuận và gió ngược phải bật cả hai. Remote chỉ có một nút thì dùng mục Đảo chiều."
+      "direction_pair": "Gió thuận và gió ngược phải bật cả hai. Remote chỉ có một nút thì dùng mục Đảo chiều.",
+      "no_signal_ir": "Không nhận được tín hiệu trong 30 giây. Chĩa remote thẳng vào cục Broadlink, cách 5–10 cm rồi học lại.",
+      "no_signal_rf": "Không nhận được sóng ở {frequency} MHz trong 30 giây. Cầm remote sát cục Broadlink rồi học lại. Vẫn không được thì đổi tần số sang 315 ở phần Sửa thông số.",
+      "invalid_frequency": "Tần số phải là số từ 300 đến 950 (MHz)."
     }
   },
   "selector": {

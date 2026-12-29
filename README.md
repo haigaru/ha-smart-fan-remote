@@ -57,6 +57,10 @@ Screenshots show the Vietnamese interface. The setup screens are also available 
 
 Then go to **Settings → Devices & services → Add integration → Smart Fan Remote**. On the **Button codes** page, paste a code for each button or turn on **Learn from remote** below it to learn it right there. Learned codes are filled in automatically, including ones already stored in Broadlink. You can also do this later under **Configure**.
 
+## Learning buttons
+
+Turn on **Learn from remote** for the buttons you need and submit. Press each button **once** when asked. For RF remotes the frequency is fixed at 433.92 MHz by default, so there is no separate frequency scan. If nothing is received, set it to 315 under **Edit settings**.
+
 ## Reusing learned commands
 
 In **Learned code set**, choose the `device` name you used when learning. Commands must have these names:

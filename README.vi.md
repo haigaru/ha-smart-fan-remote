@@ -54,6 +54,10 @@ Biến quạt dùng remote hồng ngoại (IR) hoặc sóng radio (RF) thành en
 
 Sau đó vào **Cài đặt → Thiết bị & dịch vụ → Thêm tích hợp → Smart Fan Remote**. Ở trang **Gán mã cho nút**, dán mã cho từng nút hoặc bật **Học từ remote** ngay dưới ô để học luôn. Mã học xong tự điền vào ô, kể cả mã đã có sẵn trong Broadlink. Có thể làm sau trong **Cấu hình**.
 
+## Học lệnh từ remote
+
+Bật **Học từ remote** ở những nút cần học rồi bấm Gửi. Khi được nhắc, bấm mỗi nút **một lần**. Remote RF mặc định bắt ở 433.92 MHz nên không phải dò tần số. Nếu không nhận được sóng, đổi sang 315 ở **Sửa thông số**.
+
 ## Dùng lại lệnh đã học
 
 Ở ô **Bộ mã đã học**, chọn tên `device` đã dùng khi học. Các lệnh cần có tên như sau:

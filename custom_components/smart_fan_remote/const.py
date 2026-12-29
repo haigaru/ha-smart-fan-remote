@@ -2,6 +2,7 @@
 
 import base64
 import binascii
+from collections import Counter
 
 DOMAIN = "smart_fan_remote"
 
@@ -23,9 +24,11 @@ CONF_OFF_WATTS = "off_watts"
 CONF_WATTS = "watts"
 CONF_SETTLE = "settle_time"
 CONF_CODES = "codes"
+CONF_FREQUENCY = "rf_frequency"
 
-# Byte đầu của gói Broadlink: 0x26 là IR, còn lại là RF 433/315 MHz.
-CODE_PREFIXES = {"ir": {0x26}, "rf": {0xB1, 0xB2, 0xB4, 0xD7}}
+DEFAULT_FREQUENCY = "433.92"  # MHz
+
+IR_TYPE = 0x26  # byte đầu của gói IR
 
 TYPE_STAND = "quat_cay"
 TYPE_CEILING = "quat_tran"
@@ -130,6 +133,37 @@ def commands_for(conf: dict) -> list[str]:
     return commands
 
 
+def _has_carrier(raw: bytes) -> bool:
+    """RM4 Pro ghi tần số (kHz) vào byte 4-7 của gói RF."""
+    return raw[1] == 0xC0 and 300_000 <= int.from_bytes(raw[4:8], "little") <= 950_000
+
+
+def _is_rf(raw: bytes) -> bool:
+    return raw[0] & 0xF0 in (0xB0, 0xD0) or _has_carrier(raw)
+
+
+def signature(raw: bytes) -> str:
+    """Dãy ngắn/dài của khung lặp lại nhiều nhất, để so hai lần bấm có cùng nút."""
+    ticks, i = [], 8 if _has_carrier(raw) else 4
+    while i < len(raw):
+        if raw[i]:
+            ticks.append(raw[i])
+            i += 1
+        else:  # 0x00 mở đầu số 2 byte
+            ticks.append(int.from_bytes(raw[i + 1 : i + 3], "big"))
+            i += 3
+    frames, frame = Counter(), []
+    for tick in [*ticks, 0xFFFF]:
+        if 0 < tick <= 100:
+            frame.append(tick)
+            continue
+        if len(frame) >= 8:
+            short = sorted(frame)[len(frame) // 10]
+            frames["".join("L" if x > 2 * short else "s" for x in frame)] += 1
+        frame = []
+    return frames.most_common(1)[0][0] if frames else ""
+
+
 def normalize_code(text: str, command_type: str) -> str:
     """Kiểm tra mã Broadlink (base64 hoặc hex) và trả về base64. Sai thì ValueError."""
     text = "".join(text.split()).removeprefix("b64:")
@@ -140,9 +174,9 @@ def normalize_code(text: str, command_type: str) -> str:
             raw = base64.b64decode(text + "=" * (-len(text) % 4), validate=True)
         except binascii.Error as err:
             raise ValueError("invalid_code") from err
-    if len(raw) < 6 or raw[0] not in set().union(*CODE_PREFIXES.values()):
+    if len(raw) < 6 or not (raw[0] == IR_TYPE or _is_rf(raw)):
         raise ValueError("invalid_code")
-    if raw[0] not in CODE_PREFIXES[command_type]:
+    if (raw[0] == IR_TYPE) != (command_type == "ir"):
         raise ValueError("wrong_code_type")
     return base64.b64encode(raw).decode()
 

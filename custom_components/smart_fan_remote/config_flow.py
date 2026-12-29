@@ -7,7 +7,6 @@ from typing import Any
 
 import voluptuous as vol
 
-from homeassistant.components import persistent_notification
 from homeassistant.config_entries import (
     ConfigFlow,
     ConfigFlowResult,
@@ -30,6 +29,7 @@ from .const import (
     CONF_COMMAND_TYPE,
     CONF_FAN_TYPE,
     CONF_FEATURES,
+    CONF_FREQUENCY,
     CONF_MODEL,
     CONF_OFF_WATTS,
     CONF_POWER_ATTRIBUTE,
@@ -42,6 +42,7 @@ from .const import (
     CONF_SPEED_COUNT,
     CONF_SPEED_MODE,
     CONF_WATTS,
+    DEFAULT_FREQUENCY,
     DOMAIN,
     F_BACKWARD,
     F_FORWARD,
@@ -59,6 +60,7 @@ from .const import (
     power_attributes,
     remote_command,
 )
+from .learning import LearnError, learn_code
 
 # Hãng chỉ là nhãn; gõ tên khác cũng được.
 BRANDS = [
@@ -102,6 +104,13 @@ def _feature_error(features: list[str], conf: dict[str, Any]) -> str | None:
     return None
 
 
+def _valid_frequency(text: str) -> bool:
+    try:
+        return 300 <= float(text) <= 950
+    except ValueError:
+        return False
+
+
 class SettingsSteps:
     """Các bước thông số, dùng chung cho lúc tạo mới và lúc sửa."""
 
@@ -110,15 +119,17 @@ class SettingsSteps:
         self._queue: list[str] = []
         self._learned: list[str] = []
         self._task: asyncio.Task | None = None
-        self._error: str | None = None
-        self._learn_from = "codes"
-        self._prompt = "learning"
+        self._error: LearnError | None = None
 
     async def async_step_device(self, user_input=None) -> ConfigFlowResult:
         """Hãng, loại quạt, bộ phát."""
         errors: dict[str, str] = {}
         if user_input is not None and self._rf_unsupported(user_input):
             errors[CONF_REMOTE] = "rf_not_supported"
+        elif user_input is not None and not _valid_frequency(
+            user_input[CONF_FREQUENCY]
+        ):
+            errors[CONF_FREQUENCY] = "invalid_frequency"
         elif user_input is not None:
             if not user_input.get(CONF_CODE_DEVICE):
                 user_input[CONF_CODE_DEVICE] = slugify(self.fan_name)
@@ -139,6 +150,11 @@ class SettingsSteps:
                 ),
                 vol.Required(CONF_COMMAND_TYPE, default="ir"): _select(
                     ["ir", "rf"], CONF_COMMAND_TYPE
+                ),
+                vol.Required(CONF_FREQUENCY, default=DEFAULT_FREQUENCY): _select(
+                    [DEFAULT_FREQUENCY, "315"],
+                    custom_value=True,
+                    mode=sel.SelectSelectorMode.DROPDOWN,
                 ),
                 vol.Optional(CONF_CODE_DEVICE): await self._code_set_selector(),
             }
@@ -338,9 +354,10 @@ class SettingsSteps:
                 self.conf[CONF_CODES] = codes
                 if not learn:
                     return self.finish()
-                return await self._start_learning(learn, "codes")
+                self._queue, self._learned, self._error = learn, [], None
+                return await self.async_step_learning()
         elif self._error:
-            errors["base"] = "learn_failed"
+            errors["base"] = self._error.key
         fields: dict[Any, Any] = {}
         for command in commands:
             fields[vol.Optional(command)] = sel.TextSelector()
@@ -355,7 +372,8 @@ class SettingsSteps:
             description_placeholders={
                 "device": self.conf[CONF_CODE_DEVICE],
                 "learned": f"✅ {', '.join(names)}" if names else "",
-                "error": self._error or "",
+                "error": self._error.detail if self._error else "",
+                "frequency": f"{self._frequency:g}",
             },
         )
 
@@ -418,96 +436,49 @@ class SettingsSteps:
         key = f"component.{DOMAIN}.selector.command.options.{command}"
         return names.get(key, command)
 
-    async def _start_learning(
-        self, commands: list[str], return_to: str
-    ) -> ConfigFlowResult:
-        self._queue = list(commands)
-        self._learned = []
-        self._error = None
-        self._learn_from = return_to
-        return await self.async_step_learning()
+    @property
+    def _frequency(self) -> float:
+        return float(self.conf.get(CONF_FREQUENCY, DEFAULT_FREQUENCY))
 
     @callback
-    def async_remove(self) -> None:
-        """Đóng cửa sổ giữa chừng thì ngừng học, để bộ phát không bị kẹt."""
-        if self._task:
-            self._task.cancel()
-
-    async def _next_prompt(self, task: asyncio.Task) -> None:
-        """Chờ học xong hoặc tới lượt bấm tiếp theo.
-
-        Broadlink chỉ nhắc bấm nút qua Thông báo, mà cửa sổ cài đặt lại che mất,
-        nên nghe các thông báo đó để đổi lời nhắc ngay trong cửa sổ.
-        """
-        changed = asyncio.Event()
-
-        @callback
-        def check(*_: Any) -> None:
-            shown = self.hass.data.get(persistent_notification.DOMAIN) or {}
-            prompt = self._prompt
-            if "sweep_frequency" in shown:
-                prompt = "hold_rf"
-            elif "learn_command" in shown:
-                prompt = f"press_{self.conf[CONF_COMMAND_TYPE]}"
-            if prompt != self._prompt:
-                self._prompt = prompt
-                changed.set()
-
-        unsub = persistent_notification.async_register_callback(self.hass, check)
-        waiter = self.hass.async_create_task(changed.wait())
-        try:
-            check()
-            await asyncio.wait({task, waiter}, return_when=asyncio.FIRST_COMPLETED)
-        finally:
-            unsub()
-            waiter.cancel()
-
-    @callback
-    def _command_learned(self, command: str) -> None:
-        """Vừa học nút nào thì bỏ mã nhập tay của nút đó."""
-        self._learned.append(command)
-        codes = dict(self.conf.get(CONF_CODES, {}))
-        codes.pop(command, None)
-        self.conf[CONF_CODES] = codes
+    def _save_code(self, command: str, code: str) -> None:
+        self.conf[CONF_CODES] = {**self.conf.get(CONF_CODES, {}), command: code}
 
     async def async_step_learning(self, user_input=None) -> ConfigFlowResult:
         """Học lần lượt từng nút trong hàng đợi."""
         if self._task and self._task.done():
+            task, self._task = self._task, None
             try:
-                self._task.result()
-            except (HomeAssistantError, vol.Invalid, TimeoutError) as err:
+                code = task.result()
+            except LearnError as err:
                 # Giữ lại nút hỏng và các nút chưa học để bấm học tiếp.
-                self._task = None
-                self._error = str(err) or type(err).__name__
-                return self.async_show_progress_done(next_step_id=self._learn_from)
-            self._task = None
-            self._command_learned(self._queue.pop(0))
+                self._error = err
+                return self.async_show_progress_done(next_step_id="codes")
+            self._learned.append(self._queue.pop(0))
+            self._save_code(self._learned[-1], code)
             if not self._queue:
-                return self.async_show_progress_done(
-                    next_step_id="codes" if self._learn_from == "codes" else "init"
-                )
+                return self.async_show_progress_done(next_step_id="codes")
+        command_type = self.conf[CONF_COMMAND_TYPE]
         if self._task is None:
-            self._prompt = "learning"
+            previous = self._learned[-1] if self._learned else None
             self._task = self.hass.async_create_task(
-                self.hass.services.async_call(
-                    "remote",
-                    "learn_command",
-                    {
-                        "entity_id": self.conf[CONF_REMOTE],
-                        "device": self.conf[CONF_CODE_DEVICE],
-                        "command": [self._queue[0]],
-                        "command_type": self.conf[CONF_COMMAND_TYPE],
-                    },
-                    blocking=True,
+                learn_code(
+                    self.hass,
+                    self.conf[CONF_REMOTE],
+                    command_type,
+                    self._frequency,
+                    self.conf[CONF_CODES][previous] if previous else None,
                 )
             )
+        done = [await self._command_name(c) for c in self._learned[-1:]]
         return self.async_show_progress(
             step_id="learning",
-            progress_action=self._prompt,
-            progress_task=self.hass.async_create_task(self._next_prompt(self._task)),
+            progress_action=f"press_{command_type}",
+            progress_task=self._task,
             description_placeholders={
                 "command": await self._command_name(self._queue[0]),
                 "left": str(len(self._queue)),
+                "done": f"✅ {done[0]}" if done else "",
             },
         )
 
@@ -540,9 +511,6 @@ class SmartFanRemoteConfigFlow(SettingsSteps, ConfigFlow, domain=DOMAIN):
 class SmartFanRemoteOptionsFlow(SettingsSteps, OptionsFlowWithReload):
     """Sửa thông số, học lệnh, thử lệnh."""
 
-    def __init__(self) -> None:
-        super().__init__()
-
     @property
     def fan_name(self) -> str:
         return self.config_entry.title
@@ -555,7 +523,7 @@ class SmartFanRemoteOptionsFlow(SettingsSteps, OptionsFlowWithReload):
         self.conf = dict(self.config_entry.options)
         self._queue, self._learned, self._error = [], [], None
         return self.async_show_menu(
-            step_id="init", menu_options=["features", "codes", "learn", "test", "device"]
+            step_id="init", menu_options=["features", "codes", "test", "device"]
         )
 
     async def async_step_features(self, user_input=None) -> ConfigFlowResult:
@@ -575,41 +543,13 @@ class SmartFanRemoteOptionsFlow(SettingsSteps, OptionsFlowWithReload):
             errors=errors,
         )
 
-    def _commands(self, multiple: bool) -> sel.SelectSelector:
-        return _select(
-            commands_for(self.conf),
-            "command",
-            multiple=multiple,
-            mode=sel.SelectSelectorMode.LIST,
-        )
-
-    async def async_step_learn(self, user_input=None) -> ConfigFlowResult:
-        """Chọn các nút cần học."""
-        if user_input is not None and user_input["commands"]:
-            return await self._start_learning(user_input["commands"], "learn")
-        return self.async_show_form(
-            step_id="learn",
-            data_schema=vol.Schema(
-                {
-                    vol.Required("commands", default=self._queue): self._commands(True),
-                }
-            ),
-            errors={"base": "learn_failed"} if self._error else {},
-            description_placeholders={"error": self._error or ""},
-        )
-
     @callback
-    def _command_learned(self, command: str) -> None:
-        """Lưu ngay, vì mã nhập tay còn lại sẽ che mất lệnh vừa học."""
-        super()._command_learned(command)
+    def _save_code(self, command: str, code: str) -> None:
+        """Lưu ngay từng nút, để đóng cửa sổ giữa chừng cũng không mất."""
+        super()._save_code(command, code)
         options = dict(self.config_entry.options)
-        if command in options.get(CONF_CODES, {}):
-            options[CONF_CODES] = {
-                k: v for k, v in options[CONF_CODES].items() if k != command
-            }
-            self.hass.config_entries.async_update_entry(
-                self.config_entry, options=options
-            )
+        options[CONF_CODES] = {**options.get(CONF_CODES, {}), command: code}
+        self.hass.config_entries.async_update_entry(self.config_entry, options=options)
 
     async def async_step_test(self, user_input=None) -> ConfigFlowResult:
         """Phát thử một lệnh."""
@@ -636,7 +576,15 @@ class SmartFanRemoteOptionsFlow(SettingsSteps, OptionsFlowWithReload):
                 error = str(err)
         return self.async_show_form(
             step_id="test",
-            data_schema=vol.Schema({vol.Optional("command"): self._commands(False)}),
+            data_schema=vol.Schema(
+                {
+                    vol.Optional("command"): _select(
+                        commands_for(self.conf),
+                        "command",
+                        mode=sel.SelectSelectorMode.LIST,
+                    )
+                }
+            ),
             errors=errors,
             description_placeholders={"error": error},
         )
