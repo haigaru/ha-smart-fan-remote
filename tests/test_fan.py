@@ -175,3 +175,52 @@ async def test_power_attribute_flow(hass):
     r=await f.async_configure(r["flow_id"],{**ctl,"power_sensor":"switch.p"}); assert r["step_id"]=="power"
     r=await f.async_configure(r["flow_id"],{"off_watts":2,"watts_1":20,"watts_2":30,"settle_time":5}); assert r["step_id"]=="codes"
     r=await f.async_configure(r["flow_id"],{}); assert r["result"].options["power_attribute"]=="load_power"
+
+async def test_learn_on_codes_page(hass):
+    """Học ngay ở trang gán mã, khi thêm quạt mới và khi sửa."""
+    hass.states.async_set("remote.rm","on"); learned=[]; fail=["tang"]
+    async def learn(call):
+        c=call.data["command"][0]
+        if c in fail: fail.remove(c); raise HomeAssistantError("hết giờ")
+        learned.append((call.data["device"],c))
+    hass.services.async_register("remote","learn_command",learn)
+    async def run(m,r):
+        for _ in range(6):
+            if r["type"]!="progress": break
+            await hass.async_block_till_done(); r=await m.async_configure(r["flow_id"])
+        return r
+    f=hass.config_entries.flow; r=await f.async_init(DOMAIN,context={"source":"user"})
+    r=await f.async_configure(r["flow_id"],{"name":"Quat"}); r=await f.async_configure(r["flow_id"],{"brand":"A","fan_type":"quat_cay","remote":"remote.rm","command_type":"ir"})
+    r=await f.async_configure(r["flow_id"],{"speed_mode":"updown","speed_count":2,"features":F(["nguon"]),"remember_speed":True,"press_delay":0.5})
+    # mã sai ở ô khác thì chưa học
+    r=await f.async_configure(r["flow_id"],{"giam":"sai","learn_nguon":True}); assert r["errors"]=={"giam":"invalid_code"} and learned==[]
+    r=await run(f,await f.async_configure(r["flow_id"],{"giam":IR,"learn_nguon":True,"learn_tang":True}))
+    assert r["step_id"]=="codes" and r["errors"]=={"base":"learn_failed"} and learned==[("quat","nguon")]
+    d={str(k):k.default() for k in r["data_schema"].schema if str(k).startswith("learn_")}; assert d=={"learn_nguon":False,"learn_tang":True,"learn_giam":False}
+    r=await run(f,await f.async_configure(r["flow_id"],{"giam":IR,"learn_tang":True})); assert r["step_id"]=="codes" and not r["errors"] and "✅" in r["description_placeholders"]["learned"]
+    r=await f.async_configure(r["flow_id"],{"giam":IR}); assert r["type"]=="create_entry"; e=r["result"]; await hass.async_block_till_done()
+    assert e.options["codes"]=={"giam":IR} and learned==[("quat","nguon"),("quat","tang")]
+    # sửa: học lại nút đang có mã thì bỏ mã cũ; học hỏng thì giữ
+    o=hass.config_entries.options; fail.append("giam")
+    r=await o.async_init(e.entry_id); r=await o.async_configure(r["flow_id"],{"next_step_id":"codes"})
+    r=await run(o,await o.async_configure(r["flow_id"],{"giam":IR,"learn_giam":True})); assert r["errors"] and e.options["codes"]=={"giam":IR}
+    r=await run(o,await o.async_configure(r["flow_id"],{"learn_giam":True})); assert not r["errors"] and e.options["codes"]=={}
+    r=await o.async_configure(r["flow_id"],{}); assert r["type"]=="create_entry" and e.options["codes"]=={}
+
+async def test_learned_codes_are_filled_in(hass, hass_storage):
+    er.async_get(hass).async_get_or_create("remote","broadlink","aabb",suggested_object_id="rm"); hass.states.async_set("remote.rm","on")
+    key="broadlink_remote_aabb_codes"; IR2="JgAGABI0VngODQ=="
+    hass_storage[key]={"version":1,"key":key,"data":{"quat":{"tang":IR,"giam":[IR,IR]}}}  # giam: mã luân phiên, không điền được
+    async def learn(call): hass_storage[key]["data"]["quat"][call.data["command"][0]]=IR2
+    hass.services.async_register("remote","learn_command",learn)
+    f=hass.config_entries.flow; r=await f.async_init(DOMAIN,context={"source":"user"})
+    r=await f.async_configure(r["flow_id"],{"name":"Quat"}); r=await f.async_configure(r["flow_id"],{"brand":"A","fan_type":"quat_cay","remote":"remote.rm","command_type":"ir"})
+    r=await f.async_configure(r["flow_id"],{"speed_mode":"updown","speed_count":2,"features":F(["nguon"]),"remember_speed":True,"press_delay":0.5})
+    shown=lambda: {str(k):k.description["suggested_value"] for k in r["data_schema"].schema if k.description and "suggested_value" in k.description and not str(k).startswith("learn_")}
+    assert shown()=={"tang":IR}
+    r=await f.async_configure(r["flow_id"],{"tang":IR,"learn_nguon":True})
+    for _ in range(4):
+        if r["type"]!="progress": break
+        await hass.async_block_till_done(); r=await f.async_configure(r["flow_id"])
+    assert shown()=={"tang":IR,"nguon":IR2}
+    r=await f.async_configure(r["flow_id"],shown()); assert r["type"]=="create_entry" and r["result"].options["codes"]=={"tang":IR,"nguon":IR2}

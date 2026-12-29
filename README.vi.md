@@ -52,7 +52,7 @@ Biến quạt dùng remote hồng ngoại (IR) hoặc sóng radio (RF) thành en
 
 **Thủ công:** chép `custom_components/smart_fan_remote` vào thư mục `custom_components` của Home Assistant rồi khởi động lại.
 
-Sau đó vào **Cài đặt → Thiết bị & dịch vụ → Thêm tích hợp → Smart Fan Remote**. Nút nào chưa có mã thì mở **Cấu hình → Học lệnh từ remote**.
+Sau đó vào **Cài đặt → Thiết bị & dịch vụ → Thêm tích hợp → Smart Fan Remote**. Ở trang **Gán mã cho nút**, dán mã cho từng nút hoặc bật **Học từ remote** ngay dưới ô để học luôn. Mã học xong tự điền vào ô, kể cả mã đã có sẵn trong Broadlink. Có thể làm sau trong **Cấu hình**.
 
 ## Dùng lại lệnh đã học
 

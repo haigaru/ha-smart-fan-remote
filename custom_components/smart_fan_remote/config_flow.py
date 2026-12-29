@@ -16,7 +16,9 @@ from homeassistant.const import CONF_NAME
 from homeassistant.core import callback
 from homeassistant.data_entry_flow import section
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers import selector as sel
+from homeassistant.helpers import entity_registry as er, selector as sel
+from homeassistant.helpers.storage import Store
+from homeassistant.helpers.translation import async_get_translations
 from homeassistant.util import slugify
 
 from .const import (
@@ -99,6 +101,11 @@ class SettingsSteps:
 
     def __init__(self) -> None:
         self.conf: dict[str, Any] = {}
+        self._queue: list[str] = []
+        self._learned: list[str] = []
+        self._task: asyncio.Task | None = None
+        self._error: str | None = None
+        self._learn_from = "codes"
 
     async def async_step_device(self, user_input=None) -> ConfigFlowResult:
         """Hãng, loại quạt, bộ phát."""
@@ -276,16 +283,26 @@ class SettingsSteps:
         )
 
     async def async_step_codes(self, user_input=None) -> ConfigFlowResult:
-        """Dán mã IR/RF cho từng nút; để trống thì dùng lệnh đã học."""
+        """Mỗi nút: dán mã, hoặc bật công tắc để học ngay từ remote."""
         errors: dict[str, str] = {}
         commands = commands_for(self.conf)
-        values = self.conf.get(CONF_CODES, {})
+        saved = self.conf.get(CONF_CODES, {})
+        # Điền sẵn mã vừa học hoặc đã học trước đó, mã đã lưu được ưu tiên.
+        values = {**await self._broadlink_codes(commands), **saved}
+        learn = self._queue
         if user_input is not None:
-            # Giữ mã của các nút đang tắt để bật lại không phải nhập lại.
-            codes = {k: v for k, v in values.items() if k not in commands}
-            for command, text in user_input.items():
-                if not text.strip():
-                    continue
+            learn = [c for c in commands if user_input.get(f"learn_{c}")]
+            typed = {
+                c: user_input[c]
+                for c in commands
+                if c not in learn and user_input.get(c, "").strip()
+            }
+            # Giữ mã của các nút đang tắt để bật lại không phải nhập lại, và mã cũ
+            # của nút sắp học để học hỏng thì không mất.
+            codes = {
+                k: v for k, v in saved.items() if k not in commands or k in learn
+            }
+            for command, text in typed.items():
                 try:
                     codes[command] = normalize_code(text, self.conf[CONF_COMMAND_TYPE])
                 except ValueError as err:
@@ -293,15 +310,114 @@ class SettingsSteps:
             values = user_input
             if not errors:
                 self.conf[CONF_CODES] = codes
-                return self.finish()
-        schema = vol.Schema(
-            {vol.Optional(command): sel.TextSelector() for command in commands}
-        )
+                if not learn:
+                    return self.finish()
+                return await self._start_learning(learn, "codes")
+        elif self._error:
+            errors["base"] = "learn_failed"
+        fields: dict[Any, Any] = {}
+        for command in commands:
+            fields[vol.Optional(command)] = sel.TextSelector()
+            fields[vol.Optional(f"learn_{command}", default=command in learn)] = (
+                sel.BooleanSelector()
+            )
+        names = [await self._command_name(c) for c in self._learned]
         return self.async_show_form(
             step_id="codes",
-            data_schema=self.add_suggested_values_to_schema(schema, values),
+            data_schema=self.add_suggested_values_to_schema(vol.Schema(fields), values),
             errors=errors,
-            description_placeholders={"device": self.conf[CONF_CODE_DEVICE]},
+            description_placeholders={
+                "device": self.conf[CONF_CODE_DEVICE],
+                "learned": f"✅ {', '.join(names)}" if names else "",
+                "error": self._error or "",
+            },
+        )
+
+    async def _broadlink_codes(self, commands: list[str]) -> dict[str, str]:
+        """Đọc (không ghi) các mã Broadlink đã lưu cho bộ mã này."""
+        entity = er.async_get(self.hass).async_get(self.conf[CONF_REMOTE])
+        if entity is None or entity.platform != "broadlink":
+            return {}
+        try:
+            stored = await Store(
+                self.hass, 1, f"broadlink_remote_{entity.unique_id}_codes"
+            ).async_load()
+        except (HomeAssistantError, NotImplementedError):
+            return {}  # Broadlink đổi cách lưu: ô để trống, lệnh vẫn gửi theo tên
+        learned = (stored or {}).get(self.conf[CONF_CODE_DEVICE], {})
+        codes = {}
+        for command in commands:
+            try:
+                codes[command] = normalize_code(
+                    learned[command], self.conf[CONF_COMMAND_TYPE]
+                )
+            except (AttributeError, KeyError, TypeError, ValueError):
+                continue
+        return codes
+
+    async def _command_name(self, command: str) -> str:
+        """Tên nút theo ngôn ngữ của Home Assistant."""
+        names = await async_get_translations(
+            self.hass, self.hass.config.language, "selector", [DOMAIN]
+        )
+        key = f"component.{DOMAIN}.selector.command.options.{command}"
+        return names.get(key, command)
+
+    async def _start_learning(
+        self, commands: list[str], return_to: str
+    ) -> ConfigFlowResult:
+        self._queue = list(commands)
+        self._learned = []
+        self._error = None
+        self._learn_from = return_to
+        return await self.async_step_learning()
+
+    @callback
+    def _command_learned(self, command: str) -> None:
+        """Vừa học nút nào thì bỏ mã nhập tay của nút đó."""
+        self._learned.append(command)
+        codes = dict(self.conf.get(CONF_CODES, {}))
+        codes.pop(command, None)
+        self.conf[CONF_CODES] = codes
+
+    async def async_step_learning(self, user_input=None) -> ConfigFlowResult:
+        """Học lần lượt từng nút trong hàng đợi."""
+        if self._task and self._task.done():
+            try:
+                self._task.result()
+            except (HomeAssistantError, vol.Invalid, TimeoutError) as err:
+                # Giữ lại nút hỏng và các nút chưa học để bấm học tiếp.
+                self._task = None
+                self._error = str(err) or type(err).__name__
+                return self.async_show_progress_done(next_step_id=self._learn_from)
+            self._task = None
+            self._command_learned(self._queue.pop(0))
+            if not self._queue:
+                return self.async_show_progress_done(
+                    next_step_id="codes" if self._learn_from == "codes" else "init"
+                )
+        if self._task is None:
+            self._task = self.hass.async_create_task(
+                self.hass.services.async_call(
+                    "remote",
+                    "learn_command",
+                    {
+                        "entity_id": self.conf[CONF_REMOTE],
+                        "device": self.conf[CONF_CODE_DEVICE],
+                        "command": [self._queue[0]],
+                        "command_type": self.conf[CONF_COMMAND_TYPE],
+                    },
+                    blocking=True,
+                )
+            )
+        return self.async_show_progress(
+            step_id="learning",
+            progress_action="learning",
+            progress_task=self._task,
+            description_placeholders={
+                "command": await self._command_name(self._queue[0]),
+                "left": str(len(self._queue)),
+            },
         )
 
 
@@ -334,9 +450,6 @@ class SmartFanRemoteOptionsFlow(SettingsSteps, OptionsFlowWithReload):
 
     def __init__(self) -> None:
         super().__init__()
-        self._queue: list[str] = []
-        self._task: asyncio.Task | None = None
-        self._error: str | None = None
 
     @property
     def fan_name(self) -> str:
@@ -348,6 +461,7 @@ class SmartFanRemoteOptionsFlow(SettingsSteps, OptionsFlowWithReload):
 
     async def async_step_init(self, user_input=None) -> ConfigFlowResult:
         self.conf = dict(self.config_entry.options)
+        self._queue, self._learned, self._error = [], [], None
         return self.async_show_menu(
             step_id="init", menu_options=["features", "codes", "learn", "test", "device"]
         )
@@ -380,9 +494,7 @@ class SmartFanRemoteOptionsFlow(SettingsSteps, OptionsFlowWithReload):
     async def async_step_learn(self, user_input=None) -> ConfigFlowResult:
         """Chọn các nút cần học."""
         if user_input is not None and user_input["commands"]:
-            self._queue = list(user_input["commands"])
-            self._error = None
-            return await self.async_step_learning()
+            return await self._start_learning(user_input["commands"], "learn")
         return self.async_show_form(
             step_id="learn",
             data_schema=vol.Schema(
@@ -395,52 +507,17 @@ class SmartFanRemoteOptionsFlow(SettingsSteps, OptionsFlowWithReload):
         )
 
     @callback
-    def _drop_code(self, command: str) -> None:
-        """Vừa học lại nút nào thì bỏ mã nhập tay của nút đó."""
-        codes = dict(self.conf.get(CONF_CODES, {}))
-        if codes.pop(command, None):
-            self.conf[CONF_CODES] = codes
+    def _command_learned(self, command: str) -> None:
+        """Lưu ngay, vì mã nhập tay còn lại sẽ che mất lệnh vừa học."""
+        super()._command_learned(command)
+        options = dict(self.config_entry.options)
+        if command in options.get(CONF_CODES, {}):
+            options[CONF_CODES] = {
+                k: v for k, v in options[CONF_CODES].items() if k != command
+            }
             self.hass.config_entries.async_update_entry(
-                self.config_entry, options=dict(self.conf)
+                self.config_entry, options=options
             )
-
-    async def async_step_learning(self, user_input=None) -> ConfigFlowResult:
-        """Học lần lượt từng nút trong hàng đợi."""
-        if self._task and self._task.done():
-            try:
-                self._task.result()
-            except (HomeAssistantError, vol.Invalid, TimeoutError) as err:
-                # Giữ lại nút hỏng và các nút chưa học để bấm học tiếp.
-                self._task = None
-                self._error = str(err) or type(err).__name__
-                return self.async_show_progress_done(next_step_id="learn")
-            self._task = None
-            self._drop_code(self._queue.pop(0))
-            if not self._queue:
-                return self.async_show_progress_done(next_step_id="init")
-        if self._task is None:
-            self._task = self.hass.async_create_task(
-                self.hass.services.async_call(
-                    "remote",
-                    "learn_command",
-                    {
-                        "entity_id": self.conf[CONF_REMOTE],
-                        "device": self.conf[CONF_CODE_DEVICE],
-                        "command": [self._queue[0]],
-                        "command_type": self.conf[CONF_COMMAND_TYPE],
-                    },
-                    blocking=True,
-                )
-            )
-        return self.async_show_progress(
-            step_id="learning",
-            progress_action="learning",
-            progress_task=self._task,
-            description_placeholders={
-                "command": self._queue[0],
-                "left": str(len(self._queue)),
-            },
-        )
 
     async def async_step_test(self, user_input=None) -> ConfigFlowResult:
         """Phát thử một lệnh."""

@@ -55,7 +55,7 @@ Screenshots show the Vietnamese interface. The setup screens are also available 
 
 **Manual:** copy `custom_components/smart_fan_remote` into your `custom_components` folder and restart.
 
-Then go to **Settings → Devices & services → Add integration → Smart Fan Remote**. For buttons without a code, open **Configure → Learn from remote**.
+Then go to **Settings → Devices & services → Add integration → Smart Fan Remote**. On the **Button codes** page, paste a code for each button or turn on **Learn from remote** below it to learn it right there. Learned codes are filled in automatically, including ones already stored in Broadlink. You can also do this later under **Configure**.
 
 ## Reusing learned commands
 
