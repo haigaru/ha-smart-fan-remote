@@ -148,10 +148,14 @@
       "invalid_code": "Không phải mã Broadlink hợp lệ.",
       "wrong_code_type": "Mã không khớp loại remote đã chọn (IR hay RF).",
       "no_power_attribute": "Công tắc này không có thuộc tính nào dạng số để đo công suất.",
-      "learn_failed": "Chưa học được: {error}"
+      "learn_failed": "Chưa học được: {error}",
+      "rf_not_supported": "Cục Broadlink này không phát được sóng RF. Chọn dòng Pro (RM Pro, RM4 Pro)."
     },
     "progress": {
-      "learning": "Đang học nút **{command}** (còn {left} nút).\n\nMở **Thông báo** (chuông) để xem lúc nào cần bấm. Remote RF có hai lượt: giữ nút để dò tần số, sau đó bấm lại một lần."
+      "learning": "Đang chuẩn bị học nút **{command}** (còn {left} nút)...",
+      "press_ir": "👉 **Bấm nhanh một lần** nút **{command}** trên remote (còn {left} nút).\n\nChĩa remote vào cục Broadlink, cách 5–10 cm. Có 30 giây để bấm.",
+      "hold_rf": "👉 Lượt 1/2: **giữ** nút **{command}** trên remote (còn {left} nút).\n\nĐể remote sát cục Broadlink và giữ đến khi dòng này đổi. Có 30 giây.",
+      "press_rf": "👉 Lượt 2/2: **thả ra**, rồi **bấm nhanh một lần** nút **{command}** (còn {left} nút).\n\nCó 30 giây để bấm."
     }
   },
   "options": {
@@ -331,7 +335,10 @@
       }
     },
     "progress": {
-      "learning": "Đang học nút **{command}** (còn {left} nút).\n\nMở **Thông báo** (chuông) để xem lúc nào cần bấm. Remote RF có hai lượt: giữ nút để dò tần số, sau đó bấm lại một lần."
+      "learning": "Đang chuẩn bị học nút **{command}** (còn {left} nút)...",
+      "press_ir": "👉 **Bấm nhanh một lần** nút **{command}** trên remote (còn {left} nút).\n\nChĩa remote vào cục Broadlink, cách 5–10 cm. Có 30 giây để bấm.",
+      "hold_rf": "👉 Lượt 1/2: **giữ** nút **{command}** trên remote (còn {left} nút).\n\nĐể remote sát cục Broadlink và giữ đến khi dòng này đổi. Có 30 giây.",
+      "press_rf": "👉 Lượt 2/2: **thả ra**, rồi **bấm nhanh một lần** nút **{command}** (còn {left} nút).\n\nCó 30 giây để bấm."
     },
     "error": {
       "no_way_to_turn_off": "Chưa có cách tắt quạt: bật nút Tắt, bật nút Bật/tắt chung hoặc chọn công tắc nguồn.",
@@ -341,7 +348,8 @@
       "wrong_code_type": "Mã không khớp loại remote đã chọn (IR hay RF).",
       "learn_failed": "Chưa học được: {error}",
       "send_failed": "Không gửi được: {error}",
-      "no_power_attribute": "Công tắc này không có thuộc tính nào dạng số để đo công suất."
+      "no_power_attribute": "Công tắc này không có thuộc tính nào dạng số để đo công suất.",
+      "rf_not_supported": "Cục Broadlink này không phát được sóng RF. Chọn dòng Pro (RM Pro, RM4 Pro)."
     }
   },
   "selector": {

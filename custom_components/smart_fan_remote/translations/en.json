@@ -148,10 +148,14 @@
       "invalid_code": "Not a valid Broadlink code.",
       "wrong_code_type": "The code doesn't match the chosen remote type (IR or RF).",
       "no_power_attribute": "This switch has no numeric attribute to read power from.",
-      "learn_failed": "Not learned: {error}"
+      "learn_failed": "Not learned: {error}",
+      "rf_not_supported": "This Broadlink can't send RF. Choose a Pro model (RM Pro, RM4 Pro)."
     },
     "progress": {
-      "learning": "Learning button **{command}** ({left} left).\n\nOpen **Notifications** (bell) to see when to press. RF remotes take two rounds: hold the button to find the frequency, then press it once more."
+      "learning": "Getting ready to learn **{command}** ({left} left)...",
+      "press_ir": "👉 **Press** the **{command}** button **once** on the remote ({left} left).\n\nPoint the remote at the Broadlink from 5–10 cm. You have 30 seconds.",
+      "hold_rf": "👉 Round 1 of 2: **hold** the **{command}** button on the remote ({left} left).\n\nKeep the remote next to the Broadlink and hold until this message changes. You have 30 seconds.",
+      "press_rf": "👉 Round 2 of 2: **let go**, then **press** the **{command}** button **once** ({left} left).\n\nYou have 30 seconds."
     }
   },
   "options": {
@@ -331,7 +335,10 @@
       }
     },
     "progress": {
-      "learning": "Learning button **{command}** ({left} left).\n\nOpen **Notifications** (bell) to see when to press. RF remotes take two rounds: hold the button to find the frequency, then press it once more."
+      "learning": "Getting ready to learn **{command}** ({left} left)...",
+      "press_ir": "👉 **Press** the **{command}** button **once** on the remote ({left} left).\n\nPoint the remote at the Broadlink from 5–10 cm. You have 30 seconds.",
+      "hold_rf": "👉 Round 1 of 2: **hold** the **{command}** button on the remote ({left} left).\n\nKeep the remote next to the Broadlink and hold until this message changes. You have 30 seconds.",
+      "press_rf": "👉 Round 2 of 2: **let go**, then **press** the **{command}** button **once** ({left} left).\n\nYou have 30 seconds."
     },
     "error": {
       "no_way_to_turn_off": "There is no way to turn the fan off: turn on the Off or Power button, or choose a power switch.",
@@ -341,7 +348,8 @@
       "wrong_code_type": "The code doesn't match the chosen remote type (IR or RF).",
       "learn_failed": "Not learned: {error}",
       "send_failed": "Not sent: {error}",
-      "no_power_attribute": "This switch has no numeric attribute to read power from."
+      "no_power_attribute": "This switch has no numeric attribute to read power from.",
+      "rf_not_supported": "This Broadlink can't send RF. Choose a Pro model (RM Pro, RM4 Pro)."
     }
   },
   "selector": {

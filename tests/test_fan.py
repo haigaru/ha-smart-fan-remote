@@ -224,3 +224,50 @@ async def test_learned_codes_are_filled_in(hass, hass_storage):
         await hass.async_block_till_done(); r=await f.async_configure(r["flow_id"])
     assert shown()=={"tang":IR,"nguon":IR2}
     r=await f.async_configure(r["flow_id"],shown()); assert r["type"]=="create_entry" and r["result"].options["codes"]=={"tang":IR,"nguon":IR2}
+
+async def test_learning_prompts_follow_broadlink(hass):
+    """Lời nhắc trong cửa sổ đổi theo từng lượt giữ/bấm của Broadlink."""
+    import asyncio
+    from homeassistant.components import persistent_notification as pn
+    from homeassistant.helpers import device_registry as dr
+    hass.states.async_set("remote.rm","on"); steps={k:asyncio.Event() for k in("hold","press")}
+    async def learn(call):
+        rf=call.data["command_type"]=="rf"
+        if rf: pn.async_create(hass,"x",notification_id="sweep_frequency"); await steps["hold"].wait(); pn.async_dismiss(hass,"sweep_frequency"); await asyncio.sleep(0)
+        pn.async_create(hass,"x",notification_id="learn_command"); await steps["press"].wait(); pn.async_dismiss(hass,"learn_command")
+    hass.services.async_register("remote","learn_command",learn)
+    e,_=await setup(hass,command_type="rf"); hass.services.async_register("remote","learn_command",learn); o=hass.config_entries.options
+    r=await o.async_init(e.entry_id); r=await o.async_configure(r["flow_id"],{"next_step_id":"learn"}); fid=r["flow_id"]
+    r=await o.async_configure(fid,{"commands":["nguon"]}); seen=[]
+    async def settle():
+        for _ in range(10): await asyncio.sleep(0)
+        p=[x for x in o.async_progress() if x["flow_id"]==fid][0]; return p
+    async def action():
+        for _ in range(10): await asyncio.sleep(0)
+        return (await o.async_configure(fid)).get("progress_action")
+    assert await action()=="hold_rf"; steps["hold"].set(); assert await action()=="press_rf"; steps["press"].set()
+    await hass.async_block_till_done(); r=await o.async_configure(fid); assert r["type"]=="menu",r
+
+async def test_rf_needs_pro(hass):
+    from homeassistant.helpers import device_registry as dr
+    b=MockConfigEntry(domain="broadlink"); b.add_to_hass(hass); D=dr.async_get(hass); E=er.async_get(hass)
+    for n,pro in (("mini",False),("pro",True)):
+        dev=D.async_get_or_create(config_entry_id=b.entry_id,identifiers={("broadlink",n)})
+        E.async_get_or_create("remote","broadlink",n,suggested_object_id=n,config_entry=b,device_id=dev.id)
+        if pro: E.async_get_or_create("radio_frequency","broadlink",n,config_entry=b,device_id=dev.id)
+    f=hass.config_entries.flow; r=await f.async_init(DOMAIN,context={"source":"user"}); r=await f.async_configure(r["flow_id"],{"name":"Q"})
+    d={"brand":"A","fan_type":"quat_tran","command_type":"rf"}
+    r=await f.async_configure(r["flow_id"],{**d,"remote":"remote.mini"}); assert r["errors"]=={"remote":"rf_not_supported"}
+    r=await f.async_configure(r["flow_id"],{**d,"remote":"remote.pro"}); assert r["step_id"]=="control"
+
+async def test_closing_dialog_stops_learning(hass):
+    import asyncio
+    e,_=await setup(hass); ended=[]
+    async def learn(call):
+        try: await asyncio.Event().wait()
+        except asyncio.CancelledError: ended.append(1); raise
+    hass.services.async_register("remote","learn_command",learn); o=hass.config_entries.options
+    r=await o.async_init(e.entry_id); r=await o.async_configure(r["flow_id"],{"next_step_id":"learn"})
+    r=await o.async_configure(r["flow_id"],{"commands":["nguon"]})
+    for _ in range(5): await asyncio.sleep(0)
+    o.async_abort(r["flow_id"]); await hass.async_block_till_done(); assert ended==[1]

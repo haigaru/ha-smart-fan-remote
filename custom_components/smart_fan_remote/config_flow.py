@@ -7,6 +7,7 @@ from typing import Any
 
 import voluptuous as vol
 
+from homeassistant.components import persistent_notification
 from homeassistant.config_entries import (
     ConfigFlow,
     ConfigFlowResult,
@@ -106,10 +107,14 @@ class SettingsSteps:
         self._task: asyncio.Task | None = None
         self._error: str | None = None
         self._learn_from = "codes"
+        self._prompt = "learning"
 
     async def async_step_device(self, user_input=None) -> ConfigFlowResult:
         """Hãng, loại quạt, bộ phát."""
-        if user_input is not None:
+        errors: dict[str, str] = {}
+        if user_input is not None and self._rf_unsupported(user_input):
+            errors[CONF_REMOTE] = "rf_not_supported"
+        elif user_input is not None:
             if not user_input.get(CONF_CODE_DEVICE):
                 user_input[CONF_CODE_DEVICE] = slugify(self.fan_name)
             self.conf.pop(CONF_MODEL, None)  # xóa trống ô thì bỏ model cũ
@@ -135,7 +140,23 @@ class SettingsSteps:
         )
         return self.async_show_form(
             step_id="device",
-            data_schema=self.add_suggested_values_to_schema(schema, self.conf),
+            data_schema=self.add_suggested_values_to_schema(
+                schema, user_input or self.conf
+            ),
+            errors=errors,
+        )
+
+    def _rf_unsupported(self, user_input: dict[str, Any]) -> bool:
+        """Chọn RF nhưng cục Broadlink chỉ có IR (RM Mini)."""
+        registry = er.async_get(self.hass)
+        entity = registry.async_get(user_input[CONF_REMOTE])
+        if user_input[CONF_COMMAND_TYPE] != "rf" or not entity or not entity.device_id:
+            return False
+        return not any(
+            e.domain == "radio_frequency"
+            for e in er.async_entries_for_device(
+                registry, entity.device_id, include_disabled_entities=True
+            )
         )
 
     async def async_step_control(self, user_input=None) -> ConfigFlowResult:
@@ -373,6 +394,41 @@ class SettingsSteps:
         return await self.async_step_learning()
 
     @callback
+    def async_remove(self) -> None:
+        """Đóng cửa sổ giữa chừng thì ngừng học, để bộ phát không bị kẹt."""
+        if self._task:
+            self._task.cancel()
+
+    async def _next_prompt(self, task: asyncio.Task) -> None:
+        """Chờ học xong hoặc tới lượt bấm tiếp theo.
+
+        Broadlink chỉ nhắc bấm nút qua Thông báo, mà cửa sổ cài đặt lại che mất,
+        nên nghe các thông báo đó để đổi lời nhắc ngay trong cửa sổ.
+        """
+        changed = asyncio.Event()
+
+        @callback
+        def check(*_: Any) -> None:
+            shown = self.hass.data.get(persistent_notification.DOMAIN) or {}
+            prompt = self._prompt
+            if "sweep_frequency" in shown:
+                prompt = "hold_rf"
+            elif "learn_command" in shown:
+                prompt = f"press_{self.conf[CONF_COMMAND_TYPE]}"
+            if prompt != self._prompt:
+                self._prompt = prompt
+                changed.set()
+
+        unsub = persistent_notification.async_register_callback(self.hass, check)
+        waiter = self.hass.async_create_task(changed.wait())
+        try:
+            check()
+            await asyncio.wait({task, waiter}, return_when=asyncio.FIRST_COMPLETED)
+        finally:
+            unsub()
+            waiter.cancel()
+
+    @callback
     def _command_learned(self, command: str) -> None:
         """Vừa học nút nào thì bỏ mã nhập tay của nút đó."""
         self._learned.append(command)
@@ -397,6 +453,7 @@ class SettingsSteps:
                     next_step_id="codes" if self._learn_from == "codes" else "init"
                 )
         if self._task is None:
+            self._prompt = "learning"
             self._task = self.hass.async_create_task(
                 self.hass.services.async_call(
                     "remote",
@@ -412,8 +469,8 @@ class SettingsSteps:
             )
         return self.async_show_progress(
             step_id="learning",
-            progress_action="learning",
-            progress_task=self._task,
+            progress_action=self._prompt,
+            progress_task=self.hass.async_create_task(self._next_prompt(self._task)),
             description_placeholders={
                 "command": await self._command_name(self._queue[0]),
                 "left": str(len(self._queue)),
