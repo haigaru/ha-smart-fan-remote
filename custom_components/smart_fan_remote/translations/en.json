@@ -1,0 +1,392 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add an IR/RF fan",
+        "data": {
+          "name": "Fan name"
+        }
+      },
+      "device": {
+        "title": "Fan and transmitter",
+        "data": {
+          "brand": "Fan brand",
+          "fan_type": "Fan type",
+          "remote": "Broadlink transmitter",
+          "command_type": "Remote type",
+          "code_device": "Code set name in Broadlink",
+          "model": "Fan model"
+        },
+        "data_description": {
+          "brand": "Label only. You can type another name.",
+          "remote": "IR remotes need a transmitter in the same room as the fan.",
+          "code_device": "Leave empty to use the fan name. To reuse commands you already learned, enter that exact device name.",
+          "model": "Optional, for example F-409M. Shown on the device page."
+        }
+      },
+      "control": {
+        "title": "Remote and features",
+        "data": {
+          "speed_mode": "Speed buttons",
+          "speed_count": "Number of speeds",
+          "remember_speed": "Fan remembers its last speed",
+          "press_delay": "Delay between presses",
+          "power_switch": "Power switch or plug",
+          "power_sensor": "Power sensor or metering plug"
+        },
+        "data_description": {
+          "remember_speed": "Turn off if the fan always starts at speed 1.",
+          "press_delay": "Increase if the fan misses presses.",
+          "power_switch": "Optional. Turned on before sending commands. If the remote has no off button, this switch turns the fan off.",
+          "power_sensor": "Optional. Used to work out the actual speed. If the plug has no separate power sensor, choose its switch and pick the attribute on the next page."
+        },
+        "sections": {
+          "features": {
+            "name": "Features",
+            "description": "Only turn on buttons your remote really has.",
+            "data": {
+              "bat": "On",
+              "tat": "Off",
+              "nguon": "Power (one on/off button)",
+              "tu_nhien": "Natural wind",
+              "gio_thoang": "Breeze",
+              "tuoc_nang": "Oscillate",
+              "dao_chieu": "Reverse (one button)",
+              "den": "Light",
+              "hen_gio": "Off timer slider",
+              "dao_chieu_2": "Direction (two buttons)"
+            }
+          }
+        }
+      },
+      "power": {
+        "title": "Power at each speed",
+        "description": "Sensor `{sensor}` reads **{current} W** (when this page opened).\n\nRun the fan at each speed, wait about 1 minute, then enter the wattage.",
+        "data": {
+          "off_watts": "Treat as off at or below",
+          "settle_time": "Settling time",
+          "watts_1": "Speed 1",
+          "watts_2": "Speed 2",
+          "watts_3": "Speed 3",
+          "watts_4": "Speed 4",
+          "watts_5": "Speed 5",
+          "watts_6": "Speed 6",
+          "watts_7": "Speed 7",
+          "watts_8": "Speed 8",
+          "watts_9": "Speed 9",
+          "watts_10": "Speed 10",
+          "watts_11": "Speed 11",
+          "watts_12": "Speed 12",
+          "power_attribute": "Power attribute"
+        },
+        "data_description": {
+          "settle_time": "Keep this longer than the plug's reporting interval, or the state may jump back to the old speed.",
+          "power_attribute": "The value must be in watts, usually load_power or electric_power."
+        }
+      },
+      "codes": {
+        "title": "Button codes",
+        "description": "Paste a Broadlink code (base64 or hex) for each button. Empty fields use the commands learned in code set `{device}`.",
+        "data": {
+          "bat": "On",
+          "tat": "Off",
+          "nguon": "Power (one on/off button)",
+          "tang": "Speed up (+)",
+          "giam": "Speed down (−)",
+          "toc_do": "Speed (cycles)",
+          "tu_nhien": "Natural wind",
+          "gio_thoang": "Breeze",
+          "tuoc_nang": "Oscillate",
+          "dao_chieu": "Reverse (one button)",
+          "den": "Light",
+          "thuan": "Forward",
+          "nguoc": "Reverse",
+          "toc_do_1": "Speed 1",
+          "toc_do_2": "Speed 2",
+          "toc_do_3": "Speed 3",
+          "toc_do_4": "Speed 4",
+          "toc_do_5": "Speed 5",
+          "toc_do_6": "Speed 6",
+          "toc_do_7": "Speed 7",
+          "toc_do_8": "Speed 8",
+          "toc_do_9": "Speed 9",
+          "toc_do_10": "Speed 10",
+          "toc_do_11": "Speed 11",
+          "toc_do_12": "Speed 12"
+        }
+      }
+    },
+    "error": {
+      "no_way_to_turn_off": "There is no way to turn the fan off: turn on the Off or Power button, or choose a power switch.",
+      "light_with_power": "The light distorts the power reading, so it can't be combined with a power sensor.",
+      "watts_not_ascending": "Power must increase: off < speed 1 < speed 2...",
+      "invalid_code": "Not a valid Broadlink code.",
+      "wrong_code_type": "The code doesn't match the chosen remote type (IR or RF).",
+      "no_power_attribute": "This switch has no numeric attribute to read power from."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Smart Fan Remote",
+        "menu_options": {
+          "features": "Turn features on or off",
+          "codes": "Button codes",
+          "learn": "Learn from remote",
+          "test": "Test a command",
+          "device": "Edit settings"
+        }
+      },
+      "device": {
+        "title": "Fan and transmitter",
+        "data": {
+          "brand": "Fan brand",
+          "fan_type": "Fan type",
+          "remote": "Broadlink transmitter",
+          "command_type": "Remote type",
+          "code_device": "Code set name in Broadlink",
+          "model": "Fan model"
+        },
+        "data_description": {
+          "brand": "Label only. You can type another name.",
+          "remote": "IR remotes need a transmitter in the same room as the fan.",
+          "code_device": "Leave empty to use the fan name. To reuse commands you already learned, enter that exact device name.",
+          "model": "Optional, for example F-409M. Shown on the device page."
+        }
+      },
+      "control": {
+        "title": "Remote and features",
+        "data": {
+          "speed_mode": "Speed buttons",
+          "speed_count": "Number of speeds",
+          "remember_speed": "Fan remembers its last speed",
+          "press_delay": "Delay between presses",
+          "power_switch": "Power switch or plug",
+          "power_sensor": "Power sensor or metering plug"
+        },
+        "data_description": {
+          "remember_speed": "Turn off if the fan always starts at speed 1.",
+          "press_delay": "Increase if the fan misses presses.",
+          "power_switch": "Optional. Turned on before sending commands. If the remote has no off button, this switch turns the fan off.",
+          "power_sensor": "Optional. Used to work out the actual speed. If the plug has no separate power sensor, choose its switch and pick the attribute on the next page."
+        },
+        "sections": {
+          "features": {
+            "name": "Features",
+            "description": "Only turn on buttons your remote really has.",
+            "data": {
+              "bat": "On",
+              "tat": "Off",
+              "nguon": "Power (one on/off button)",
+              "tu_nhien": "Natural wind",
+              "gio_thoang": "Breeze",
+              "tuoc_nang": "Oscillate",
+              "dao_chieu": "Reverse (one button)",
+              "den": "Light",
+              "hen_gio": "Off timer slider",
+              "dao_chieu_2": "Direction (two buttons)"
+            }
+          }
+        }
+      },
+      "power": {
+        "title": "Power at each speed",
+        "description": "Sensor `{sensor}` reads **{current} W** (when this page opened).\n\nRun the fan at each speed, wait about 1 minute, then enter the wattage.",
+        "data": {
+          "off_watts": "Treat as off at or below",
+          "settle_time": "Settling time",
+          "watts_1": "Speed 1",
+          "watts_2": "Speed 2",
+          "watts_3": "Speed 3",
+          "watts_4": "Speed 4",
+          "watts_5": "Speed 5",
+          "watts_6": "Speed 6",
+          "watts_7": "Speed 7",
+          "watts_8": "Speed 8",
+          "watts_9": "Speed 9",
+          "watts_10": "Speed 10",
+          "watts_11": "Speed 11",
+          "watts_12": "Speed 12",
+          "power_attribute": "Power attribute"
+        },
+        "data_description": {
+          "settle_time": "Keep this longer than the plug's reporting interval, or the state may jump back to the old speed.",
+          "power_attribute": "The value must be in watts, usually load_power or electric_power."
+        }
+      },
+      "codes": {
+        "title": "Button codes",
+        "description": "Paste a Broadlink code (base64 or hex) for each button. Empty fields use the commands learned in code set `{device}`.",
+        "data": {
+          "bat": "On",
+          "tat": "Off",
+          "nguon": "Power (one on/off button)",
+          "tang": "Speed up (+)",
+          "giam": "Speed down (−)",
+          "toc_do": "Speed (cycles)",
+          "tu_nhien": "Natural wind",
+          "gio_thoang": "Breeze",
+          "tuoc_nang": "Oscillate",
+          "dao_chieu": "Reverse (one button)",
+          "den": "Light",
+          "thuan": "Forward",
+          "nguoc": "Reverse",
+          "toc_do_1": "Speed 1",
+          "toc_do_2": "Speed 2",
+          "toc_do_3": "Speed 3",
+          "toc_do_4": "Speed 4",
+          "toc_do_5": "Speed 5",
+          "toc_do_6": "Speed 6",
+          "toc_do_7": "Speed 7",
+          "toc_do_8": "Speed 8",
+          "toc_do_9": "Speed 9",
+          "toc_do_10": "Speed 10",
+          "toc_do_11": "Speed 11",
+          "toc_do_12": "Speed 12"
+        }
+      },
+      "features": {
+        "title": "Turn features on or off",
+        "description": "A newly enabled feature needs a code or a learned command. Codes of disabled features are kept.",
+        "data": {
+          "bat": "On",
+          "tat": "Off",
+          "nguon": "Power (one on/off button)",
+          "tu_nhien": "Natural wind",
+          "gio_thoang": "Breeze",
+          "tuoc_nang": "Oscillate",
+          "dao_chieu": "Reverse (one button)",
+          "den": "Light",
+          "hen_gio": "Off timer slider",
+          "dao_chieu_2": "Direction (two buttons)"
+        }
+      },
+      "learn": {
+        "title": "Learn from remote",
+        "description": "Choose the buttons to learn, then submit. You will be asked for one button at a time.",
+        "data": {
+          "commands": "Buttons to learn"
+        }
+      },
+      "test": {
+        "title": "Test a command",
+        "description": "Choose a button and submit to send it. Testing doesn't change the state in Home Assistant. Submit with nothing selected to go back.",
+        "data": {
+          "command": "Button"
+        }
+      }
+    },
+    "progress": {
+      "learning": "Learning button **{command}** ({left} left).\n\nOpen **Notifications** (bell) to see when to press. RF remotes take two rounds: hold the button to find the frequency, then press it once more."
+    },
+    "error": {
+      "no_way_to_turn_off": "There is no way to turn the fan off: turn on the Off or Power button, or choose a power switch.",
+      "light_with_power": "The light distorts the power reading, so it can't be combined with a power sensor.",
+      "watts_not_ascending": "Power must increase: off < speed 1 < speed 2...",
+      "invalid_code": "Not a valid Broadlink code.",
+      "wrong_code_type": "The code doesn't match the chosen remote type (IR or RF).",
+      "learn_failed": "Not learned: {error}",
+      "send_failed": "Not sent: {error}",
+      "no_power_attribute": "This switch has no numeric attribute to read power from."
+    }
+  },
+  "selector": {
+    "fan_type": {
+      "options": {
+        "quat_cay": "Stand fan",
+        "quat_tran": "Ceiling fan"
+      }
+    },
+    "command_type": {
+      "options": {
+        "ir": "Infrared (IR)",
+        "rf": "Radio (RF)"
+      }
+    },
+    "speed_mode": {
+      "options": {
+        "direct": "One button per speed",
+        "updown": "Up / down buttons",
+        "cycle": "One cycling button 1→2→3→1"
+      }
+    },
+    "command": {
+      "options": {
+        "bat": "On",
+        "tat": "Off",
+        "nguon": "Power (one on/off button)",
+        "tang": "Speed up (+)",
+        "giam": "Speed down (−)",
+        "toc_do": "Speed (cycles)",
+        "tu_nhien": "Natural wind",
+        "gio_thoang": "Breeze",
+        "tuoc_nang": "Oscillate",
+        "dao_chieu": "Reverse (one button)",
+        "den": "Light",
+        "thuan": "Forward",
+        "nguoc": "Reverse",
+        "toc_do_1": "Speed 1",
+        "toc_do_2": "Speed 2",
+        "toc_do_3": "Speed 3",
+        "toc_do_4": "Speed 4",
+        "toc_do_5": "Speed 5",
+        "toc_do_6": "Speed 6",
+        "toc_do_7": "Speed 7",
+        "toc_do_8": "Speed 8",
+        "toc_do_9": "Speed 9",
+        "toc_do_10": "Speed 10",
+        "toc_do_11": "Speed 11",
+        "toc_do_12": "Speed 12"
+      }
+    }
+  },
+  "services": {
+    "sync_state": {
+      "name": "Sync fan state",
+      "description": "Corrects the state in Home Assistant without sending a command.",
+      "fields": {
+        "is_on": {
+          "name": "On",
+          "description": "Whether the fan is really on."
+        },
+        "percentage": {
+          "name": "Speed",
+          "description": "The fan's real speed."
+        },
+        "oscillating": {
+          "name": "Oscillating",
+          "description": "Whether the fan is really oscillating."
+        }
+      }
+    }
+  },
+  "entity": {
+    "fan": {
+      "fan": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "natural": "Natural wind",
+              "breeze": "Breeze"
+            }
+          }
+        }
+      }
+    },
+    "number": {
+      "off_timer": {
+        "name": "Off timer"
+      }
+    },
+    "light": {
+      "light": {
+        "name": "Light"
+      }
+    }
+  },
+  "exceptions": {
+    "fan_is_off": {
+      "message": "The fan is off, so there is nothing to time."
+    }
+  }
+}

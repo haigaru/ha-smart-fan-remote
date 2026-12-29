@@ -1,0 +1,102 @@
+# Smart Fan Remote
+
+[Tiếng Việt](README.vi.md)
+
+A Home Assistant custom integration that turns fans with an infrared (IR) or radio (RF) remote into real `fan` entities, using a Broadlink transmitter. Add a power-metering plug and it works out the actual speed from the wattage, even when someone uses the original remote.
+
+> **About this project:** I'm a hobbyist, not a programmer, and I can't write code. I described what I wanted for my own home, and [Claude](https://claude.ai) (Anthropic's AI) wrote all of the code. Please keep that in mind when you use it. Bug reports, code reviews and pull requests are very welcome.
+
+## Features
+
+- Stand fans and ceiling fans, 2 to 12 speeds
+- Three speed button layouts: one button per speed, up/down buttons, one cycling button
+- Every feature can be turned on or off:
+
+| Fan type | Features |
+|---|---|
+| Both | On, Off, one-button Power, natural wind, breeze, off timer |
+| Stand fan | Oscillation |
+| Ceiling fan | Direction (one or two buttons), light |
+
+- Button codes: paste a Broadlink code (base64 or hex), learn from the remote, or reuse commands you already learned
+- Power switch: turned on before a command is sent
+- Power sensor: works out the speed from the wattage
+- Setup screens in English and Vietnamese
+
+## Screenshots
+
+Screenshots show the Vietnamese interface. The setup screens are also available in English.
+
+<table>
+<tr><th>Fan controls</th><th>Device page with off timer</th></tr>
+<tr>
+<td valign="top"><img src="https://raw.githubusercontent.com/haigaru/ha-smart-fan-remote/main/images/fan-card.png" alt="Fan controls" width="280"></td>
+<td valign="top"><img src="https://raw.githubusercontent.com/haigaru/ha-smart-fan-remote/main/images/device.png" alt="Device page with off timer" width="520"></td>
+</tr>
+</table>
+
+<table>
+<tr><th>Fan and transmitter</th><th>Remote layout and features</th><th>Button codes</th></tr>
+<tr>
+<td valign="top"><img src="https://raw.githubusercontent.com/haigaru/ha-smart-fan-remote/main/images/setup-2-fan.png" alt="Fan and transmitter" width="260"></td>
+<td valign="top"><img src="https://raw.githubusercontent.com/haigaru/ha-smart-fan-remote/main/images/setup-3-features.png" alt="Remote layout and features" width="260"></td>
+<td valign="top"><img src="https://raw.githubusercontent.com/haigaru/ha-smart-fan-remote/main/images/setup-4-codes.png" alt="Button codes" width="260"></td>
+</tr>
+</table>
+
+## Requirements
+
+- Home Assistant 2026.10 or newer
+- A Broadlink device already set up in Home Assistant. RF remotes need a Pro model (RM Pro, RM4 Pro).
+
+## Installation
+
+**HACS:** ⋮ → Custom repositories → add `https://github.com/haigaru/ha-smart-fan-remote` as an **Integration** → download → restart Home Assistant.
+
+**Manual:** copy `custom_components/smart_fan_remote` into your `custom_components` folder and restart.
+
+Then go to **Settings → Devices & services → Add integration → Smart Fan Remote**. For buttons without a code, open **Configure → Learn from remote**.
+
+## Reusing learned commands
+
+In **Code set name in Broadlink**, enter the exact `device` name you used when learning. Commands must have these names:
+
+| Button | Command | Button | Command |
+|---|---|---|---|
+| Speed 1, 2, 3... | `toc_do_1`, `toc_do_2`... | Natural wind | `tu_nhien` |
+| Speed up / down | `tang` / `giam` | Breeze | `gio_thoang` |
+| Cycling speed | `toc_do` | Oscillate | `tuoc_nang` |
+| On / off | `bat` / `tat` | Forward / reverse | `thuan` / `nguoc` |
+| Power (one button) | `nguon` | Reverse (one button) | `dao_chieu` |
+| Light | `den` | | |
+
+## Speed from power
+
+1. Plug the fan into a metering plug and choose its power sensor. If the plug only reports power as an attribute of its switch (such as `load_power`), choose the switch, then pick the attribute.
+2. Run each speed for about 1 minute, then enter the wattage.
+3. Set **Settling time** longer than the plug's reporting interval.
+
+The speed with the closest wattage wins. In natural wind and breeze modes the power keeps changing, so only on or off is detected.
+
+## Correcting the state
+
+Without a power sensor, Home Assistant only knows the last command it sent. If that drifts, correct it without sending anything:
+
+```yaml
+action: smart_fan_remote.sync_state
+target:
+  entity_id: fan.living_room_fan
+data:
+  is_on: true
+  percentage: 67
+```
+
+## Limitations
+
+- Broadlink transmitters only.
+- Brand and model are just labels. No brand code library is included.
+- The light button can't be combined with a power sensor, because the light distorts the reading.
+
+## License
+
+[MIT](LICENSE)

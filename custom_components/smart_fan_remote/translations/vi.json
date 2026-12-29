@@ -1,0 +1,392 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Thêm quạt IR/RF",
+        "data": {
+          "name": "Tên quạt"
+        }
+      },
+      "device": {
+        "title": "Quạt và bộ phát",
+        "data": {
+          "brand": "Hãng quạt",
+          "fan_type": "Loại quạt",
+          "remote": "Bộ phát Broadlink",
+          "command_type": "Loại remote",
+          "code_device": "Tên bộ mã trong Broadlink",
+          "model": "Model quạt"
+        },
+        "data_description": {
+          "brand": "Chỉ để ghi nhãn. Gõ được tên khác.",
+          "remote": "Remote IR cần bộ phát cùng phòng với quạt.",
+          "code_device": "Để trống thì lấy theo tên quạt. Nếu đã học lệnh từ trước, nhập đúng tên cũ (ví dụ quat_tran_pb) để dùng lại.",
+          "model": "Không bắt buộc, ví dụ F-409M. Hiện ở trang thiết bị."
+        }
+      },
+      "control": {
+        "title": "Remote và chức năng",
+        "data": {
+          "speed_mode": "Kiểu chỉnh số",
+          "speed_count": "Quạt có mấy số",
+          "remember_speed": "Quạt nhớ số cũ khi bật lại",
+          "press_delay": "Khoảng cách giữa hai lần bấm",
+          "power_switch": "Công tắc hoặc ổ cắm nguồn",
+          "power_sensor": "Cảm biến hoặc ổ cắm đo công suất"
+        },
+        "data_description": {
+          "remember_speed": "Tắt mục này nếu quạt luôn bật lên ở số 1.",
+          "press_delay": "Tăng lên nếu quạt bỏ sót lần bấm.",
+          "power_switch": "Không bắt buộc. Tự bật trước khi gửi lệnh. Nếu remote không có nút tắt, HA tắt quạt bằng công tắc này.",
+          "power_sensor": "Không bắt buộc. Dùng để biết quạt đang chạy số mấy. Nếu ổ cắm không có cảm biến W riêng, chọn chính công tắc của ổ cắm, trang sau sẽ chọn thuộc tính."
+        },
+        "sections": {
+          "features": {
+            "name": "Chức năng",
+            "description": "Chỉ bật những nút thật sự có trên remote.",
+            "data": {
+              "bat": "Bật",
+              "tat": "Tắt",
+              "nguon": "Bật/tắt chung một nút",
+              "tu_nhien": "Gió tự nhiên",
+              "gio_thoang": "Gió thoảng",
+              "tuoc_nang": "Tuốc năng (quay trái phải)",
+              "dao_chieu": "Đảo chiều (một nút)",
+              "den": "Đèn",
+              "hen_gio": "Thanh hẹn giờ tắt",
+              "dao_chieu_2": "Đảo chiều (hai nút thuận/ngược)"
+            }
+          }
+        }
+      },
+      "power": {
+        "title": "Công suất từng số",
+        "description": "Cảm biến `{sensor}` đang đo **{current} W** (số tại lúc mở trang này).\n\nBật quạt từng số, chờ khoảng 1 phút cho ổn định rồi ghi số W vào đây.",
+        "data": {
+          "off_watts": "Coi là tắt khi từ mức này trở xuống",
+          "settle_time": "Thời gian chờ ổn định",
+          "watts_1": "Số 1",
+          "watts_2": "Số 2",
+          "watts_3": "Số 3",
+          "watts_4": "Số 4",
+          "watts_5": "Số 5",
+          "watts_6": "Số 6",
+          "watts_7": "Số 7",
+          "watts_8": "Số 8",
+          "watts_9": "Số 9",
+          "watts_10": "Số 10",
+          "watts_11": "Số 11",
+          "watts_12": "Số 12",
+          "power_attribute": "Thuộc tính công suất"
+        },
+        "data_description": {
+          "settle_time": "Nên dài hơn chu kỳ gửi số liệu của ổ cắm. Ngắn quá, trạng thái có thể nhảy về số cũ sau khi bấm.",
+          "power_attribute": "Giá trị phải tính bằng W, thường là load_power hoặc electric_power."
+        }
+      },
+      "codes": {
+        "title": "Gán mã cho nút",
+        "description": "Dán mã Broadlink (base64 hoặc hex) vào từng nút. Ô để trống sẽ dùng lệnh đã học trong bộ mã `{device}`.",
+        "data": {
+          "bat": "Bật",
+          "tat": "Tắt",
+          "nguon": "Bật/tắt chung một nút",
+          "tang": "Tăng số (+)",
+          "giam": "Giảm số (−)",
+          "toc_do": "Tốc độ (xoay vòng)",
+          "tu_nhien": "Gió tự nhiên",
+          "gio_thoang": "Gió thoảng",
+          "tuoc_nang": "Tuốc năng (quay trái phải)",
+          "dao_chieu": "Đảo chiều (một nút)",
+          "den": "Đèn",
+          "thuan": "Chiều thuận",
+          "nguoc": "Chiều ngược",
+          "toc_do_1": "Số 1",
+          "toc_do_2": "Số 2",
+          "toc_do_3": "Số 3",
+          "toc_do_4": "Số 4",
+          "toc_do_5": "Số 5",
+          "toc_do_6": "Số 6",
+          "toc_do_7": "Số 7",
+          "toc_do_8": "Số 8",
+          "toc_do_9": "Số 9",
+          "toc_do_10": "Số 10",
+          "toc_do_11": "Số 11",
+          "toc_do_12": "Số 12"
+        }
+      }
+    },
+    "error": {
+      "no_way_to_turn_off": "Chưa có cách tắt quạt: bật nút Tắt, bật nút Bật/tắt chung hoặc chọn công tắc nguồn.",
+      "light_with_power": "Đèn làm sai số đo công suất, nên không dùng chung nút đèn với cảm biến công suất.",
+      "watts_not_ascending": "Công suất phải tăng dần: mức tắt < số 1 < số 2...",
+      "invalid_code": "Không phải mã Broadlink hợp lệ.",
+      "wrong_code_type": "Mã không khớp loại remote đã chọn (IR hay RF).",
+      "no_power_attribute": "Công tắc này không có thuộc tính nào dạng số để đo công suất."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Smart Fan Remote",
+        "menu_options": {
+          "features": "Bật/tắt chức năng",
+          "codes": "Gán mã cho nút",
+          "learn": "Học lệnh từ remote",
+          "test": "Thử lệnh",
+          "device": "Sửa thông số"
+        }
+      },
+      "device": {
+        "title": "Quạt và bộ phát",
+        "data": {
+          "brand": "Hãng quạt",
+          "fan_type": "Loại quạt",
+          "remote": "Bộ phát Broadlink",
+          "command_type": "Loại remote",
+          "code_device": "Tên bộ mã trong Broadlink",
+          "model": "Model quạt"
+        },
+        "data_description": {
+          "brand": "Chỉ để ghi nhãn. Gõ được tên khác.",
+          "remote": "Remote IR cần bộ phát cùng phòng với quạt.",
+          "code_device": "Để trống thì lấy theo tên quạt. Nếu đã học lệnh từ trước, nhập đúng tên cũ (ví dụ quat_tran_pb) để dùng lại.",
+          "model": "Không bắt buộc, ví dụ F-409M. Hiện ở trang thiết bị."
+        }
+      },
+      "control": {
+        "title": "Remote và chức năng",
+        "data": {
+          "speed_mode": "Kiểu chỉnh số",
+          "speed_count": "Quạt có mấy số",
+          "remember_speed": "Quạt nhớ số cũ khi bật lại",
+          "press_delay": "Khoảng cách giữa hai lần bấm",
+          "power_switch": "Công tắc hoặc ổ cắm nguồn",
+          "power_sensor": "Cảm biến hoặc ổ cắm đo công suất"
+        },
+        "data_description": {
+          "remember_speed": "Tắt mục này nếu quạt luôn bật lên ở số 1.",
+          "press_delay": "Tăng lên nếu quạt bỏ sót lần bấm.",
+          "power_switch": "Không bắt buộc. Tự bật trước khi gửi lệnh. Nếu remote không có nút tắt, HA tắt quạt bằng công tắc này.",
+          "power_sensor": "Không bắt buộc. Dùng để biết quạt đang chạy số mấy. Nếu ổ cắm không có cảm biến W riêng, chọn chính công tắc của ổ cắm, trang sau sẽ chọn thuộc tính."
+        },
+        "sections": {
+          "features": {
+            "name": "Chức năng",
+            "description": "Chỉ bật những nút thật sự có trên remote.",
+            "data": {
+              "bat": "Bật",
+              "tat": "Tắt",
+              "nguon": "Bật/tắt chung một nút",
+              "tu_nhien": "Gió tự nhiên",
+              "gio_thoang": "Gió thoảng",
+              "tuoc_nang": "Tuốc năng (quay trái phải)",
+              "dao_chieu": "Đảo chiều (một nút)",
+              "den": "Đèn",
+              "hen_gio": "Thanh hẹn giờ tắt",
+              "dao_chieu_2": "Đảo chiều (hai nút thuận/ngược)"
+            }
+          }
+        }
+      },
+      "power": {
+        "title": "Công suất từng số",
+        "description": "Cảm biến `{sensor}` đang đo **{current} W** (số tại lúc mở trang này).\n\nBật quạt từng số, chờ khoảng 1 phút cho ổn định rồi ghi số W vào đây.",
+        "data": {
+          "off_watts": "Coi là tắt khi từ mức này trở xuống",
+          "settle_time": "Thời gian chờ ổn định",
+          "watts_1": "Số 1",
+          "watts_2": "Số 2",
+          "watts_3": "Số 3",
+          "watts_4": "Số 4",
+          "watts_5": "Số 5",
+          "watts_6": "Số 6",
+          "watts_7": "Số 7",
+          "watts_8": "Số 8",
+          "watts_9": "Số 9",
+          "watts_10": "Số 10",
+          "watts_11": "Số 11",
+          "watts_12": "Số 12",
+          "power_attribute": "Thuộc tính công suất"
+        },
+        "data_description": {
+          "settle_time": "Nên dài hơn chu kỳ gửi số liệu của ổ cắm. Ngắn quá, trạng thái có thể nhảy về số cũ sau khi bấm.",
+          "power_attribute": "Giá trị phải tính bằng W, thường là load_power hoặc electric_power."
+        }
+      },
+      "codes": {
+        "title": "Gán mã cho nút",
+        "description": "Dán mã Broadlink (base64 hoặc hex) vào từng nút. Ô để trống sẽ dùng lệnh đã học trong bộ mã `{device}`.",
+        "data": {
+          "bat": "Bật",
+          "tat": "Tắt",
+          "nguon": "Bật/tắt chung một nút",
+          "tang": "Tăng số (+)",
+          "giam": "Giảm số (−)",
+          "toc_do": "Tốc độ (xoay vòng)",
+          "tu_nhien": "Gió tự nhiên",
+          "gio_thoang": "Gió thoảng",
+          "tuoc_nang": "Tuốc năng (quay trái phải)",
+          "dao_chieu": "Đảo chiều (một nút)",
+          "den": "Đèn",
+          "thuan": "Chiều thuận",
+          "nguoc": "Chiều ngược",
+          "toc_do_1": "Số 1",
+          "toc_do_2": "Số 2",
+          "toc_do_3": "Số 3",
+          "toc_do_4": "Số 4",
+          "toc_do_5": "Số 5",
+          "toc_do_6": "Số 6",
+          "toc_do_7": "Số 7",
+          "toc_do_8": "Số 8",
+          "toc_do_9": "Số 9",
+          "toc_do_10": "Số 10",
+          "toc_do_11": "Số 11",
+          "toc_do_12": "Số 12"
+        }
+      },
+      "features": {
+        "title": "Bật/tắt chức năng",
+        "description": "Chức năng mới bật cần có mã hoặc được học lệnh thì mới chạy. Mã của chức năng tắt đi vẫn được giữ.",
+        "data": {
+          "bat": "Bật",
+          "tat": "Tắt",
+          "nguon": "Bật/tắt chung một nút",
+          "tu_nhien": "Gió tự nhiên",
+          "gio_thoang": "Gió thoảng",
+          "tuoc_nang": "Tuốc năng (quay trái phải)",
+          "dao_chieu": "Đảo chiều (một nút)",
+          "den": "Đèn",
+          "hen_gio": "Thanh hẹn giờ tắt",
+          "dao_chieu_2": "Đảo chiều (hai nút thuận/ngược)"
+        }
+      },
+      "learn": {
+        "title": "Học lệnh",
+        "description": "Chọn các nút cần học rồi bấm Gửi. HA sẽ hỏi lần lượt từng nút.",
+        "data": {
+          "commands": "Nút cần học"
+        }
+      },
+      "test": {
+        "title": "Thử lệnh",
+        "description": "Chọn một nút rồi bấm Gửi để phát thử. Thử lệnh không đổi trạng thái trong HA. Bỏ trống và bấm Gửi để quay lại.",
+        "data": {
+          "command": "Nút"
+        }
+      }
+    },
+    "progress": {
+      "learning": "Đang học nút **{command}** (còn {left} nút).\n\nMở **Thông báo** (chuông) để xem lúc nào cần bấm. Remote RF có hai lượt: giữ nút để dò tần số, sau đó bấm lại một lần."
+    },
+    "error": {
+      "no_way_to_turn_off": "Chưa có cách tắt quạt: bật nút Tắt, bật nút Bật/tắt chung hoặc chọn công tắc nguồn.",
+      "light_with_power": "Đèn làm sai số đo công suất, nên không dùng chung nút đèn với cảm biến công suất.",
+      "watts_not_ascending": "Công suất phải tăng dần: mức tắt < số 1 < số 2...",
+      "invalid_code": "Không phải mã Broadlink hợp lệ.",
+      "wrong_code_type": "Mã không khớp loại remote đã chọn (IR hay RF).",
+      "learn_failed": "Chưa học được: {error}",
+      "send_failed": "Không gửi được: {error}",
+      "no_power_attribute": "Công tắc này không có thuộc tính nào dạng số để đo công suất."
+    }
+  },
+  "selector": {
+    "fan_type": {
+      "options": {
+        "quat_cay": "Quạt cây",
+        "quat_tran": "Quạt trần"
+      }
+    },
+    "command_type": {
+      "options": {
+        "ir": "Hồng ngoại (IR)",
+        "rf": "Sóng radio (RF)"
+      }
+    },
+    "speed_mode": {
+      "options": {
+        "direct": "Mỗi số một nút",
+        "updown": "Hai nút tăng / giảm",
+        "cycle": "Một nút xoay vòng 1→2→3→1"
+      }
+    },
+    "command": {
+      "options": {
+        "bat": "Bật",
+        "tat": "Tắt",
+        "nguon": "Bật/tắt chung một nút",
+        "tang": "Tăng số (+)",
+        "giam": "Giảm số (−)",
+        "toc_do": "Tốc độ (xoay vòng)",
+        "tu_nhien": "Gió tự nhiên",
+        "gio_thoang": "Gió thoảng",
+        "tuoc_nang": "Tuốc năng (quay trái phải)",
+        "dao_chieu": "Đảo chiều (một nút)",
+        "den": "Đèn",
+        "thuan": "Chiều thuận",
+        "nguoc": "Chiều ngược",
+        "toc_do_1": "Số 1",
+        "toc_do_2": "Số 2",
+        "toc_do_3": "Số 3",
+        "toc_do_4": "Số 4",
+        "toc_do_5": "Số 5",
+        "toc_do_6": "Số 6",
+        "toc_do_7": "Số 7",
+        "toc_do_8": "Số 8",
+        "toc_do_9": "Số 9",
+        "toc_do_10": "Số 10",
+        "toc_do_11": "Số 11",
+        "toc_do_12": "Số 12"
+      }
+    }
+  },
+  "services": {
+    "sync_state": {
+      "name": "Đồng bộ trạng thái quạt",
+      "description": "Sửa trạng thái trong HA cho khớp quạt thật, không phát lệnh.",
+      "fields": {
+        "is_on": {
+          "name": "Đang bật",
+          "description": "Quạt thật đang bật hay tắt."
+        },
+        "percentage": {
+          "name": "Tốc độ",
+          "description": "Tốc độ thật của quạt."
+        },
+        "oscillating": {
+          "name": "Đang quay trái phải",
+          "description": "Quạt thật có đang quay trái phải không."
+        }
+      }
+    }
+  },
+  "entity": {
+    "fan": {
+      "fan": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "natural": "Gió tự nhiên",
+              "breeze": "Gió thoảng"
+            }
+          }
+        }
+      }
+    },
+    "number": {
+      "off_timer": {
+        "name": "Hẹn giờ tắt"
+      }
+    },
+    "light": {
+      "light": {
+        "name": "Đèn"
+      }
+    }
+  },
+  "exceptions": {
+    "fan_is_off": {
+      "message": "Quạt đang tắt, không cần hẹn giờ."
+    }
+  }
+}
