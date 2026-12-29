@@ -7,7 +7,7 @@ from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 
-from .const import CONF_FEATURES, F_LIGHT, F_TIMER
+from .const import CONF_FEATURES, F_BACKWARD, F_FORWARD, F_LIGHT, F_TIMER
 from .controller import FanController
 
 type FanConfigEntry = ConfigEntry[FanController]
@@ -37,6 +37,20 @@ async def async_setup_entry(hass: HomeAssistant, entry: FanConfigEntry) -> bool:
         await hass.config_entries.async_forward_entry_setups(entry, others)
     controller.async_start()
     return True
+
+
+async def async_migrate_entry(hass: HomeAssistant, entry: FanConfigEntry) -> bool:
+    """1.1 → 1.2: mục đảo chiều hai nút tách thành gió thuận và gió ngược."""
+    if entry.version == 1 and entry.minor_version < 2:
+        features = [f for f in entry.options[CONF_FEATURES] if f != "dao_chieu_2"]
+        if len(features) < len(entry.options[CONF_FEATURES]):
+            features += [F_FORWARD, F_BACKWARD]
+        hass.config_entries.async_update_entry(
+            entry,
+            options={**entry.options, CONF_FEATURES: features},
+            minor_version=2,
+        )
+    return entry.version == 1
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: FanConfigEntry) -> bool:

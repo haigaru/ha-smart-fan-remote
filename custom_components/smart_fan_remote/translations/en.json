@@ -51,10 +51,11 @@
               "tu_nhien": "Natural wind",
               "gio_thoang": "Breeze",
               "tuoc_nang": "Oscillate",
-              "dao_chieu": "Reverse (one button)",
+              "dao_chieu": "Change direction (one button)",
               "den": "Light",
               "hen_gio": "Off timer slider",
-              "dao_chieu_2": "Direction (two buttons)"
+              "thuan": "Forward",
+              "nguoc": "Reverse"
             }
           }
         }
@@ -106,8 +107,8 @@
           "learn_gio_thoang": "↳ Learn from remote: Breeze",
           "tuoc_nang": "Oscillate",
           "learn_tuoc_nang": "↳ Learn from remote: Oscillate",
-          "dao_chieu": "Reverse (one button)",
-          "learn_dao_chieu": "↳ Learn from remote: Reverse (one button)",
+          "dao_chieu": "Change direction (one button)",
+          "learn_dao_chieu": "↳ Learn from remote: Change direction (one button)",
           "den": "Light",
           "learn_den": "↳ Learn from remote: Light",
           "thuan": "Forward",
@@ -149,7 +150,8 @@
       "wrong_code_type": "The code doesn't match the chosen remote type (IR or RF).",
       "no_power_attribute": "This switch has no numeric attribute to read power from.",
       "learn_failed": "Not learned: {error}",
-      "rf_not_supported": "This Broadlink can't send RF. Choose a Pro model (RM Pro, RM4 Pro)."
+      "rf_not_supported": "This Broadlink can't send RF. Choose a Pro model (RM Pro, RM4 Pro).",
+      "direction_pair": "Turn on both Forward and Reverse. If the remote has a single button, use Change direction."
     },
     "progress": {
       "learning": "Getting ready to learn **{command}** ({left} left)...",
@@ -214,10 +216,11 @@
               "tu_nhien": "Natural wind",
               "gio_thoang": "Breeze",
               "tuoc_nang": "Oscillate",
-              "dao_chieu": "Reverse (one button)",
+              "dao_chieu": "Change direction (one button)",
               "den": "Light",
               "hen_gio": "Off timer slider",
-              "dao_chieu_2": "Direction (two buttons)"
+              "thuan": "Forward",
+              "nguoc": "Reverse"
             }
           }
         }
@@ -269,8 +272,8 @@
           "learn_gio_thoang": "↳ Learn from remote: Breeze",
           "tuoc_nang": "Oscillate",
           "learn_tuoc_nang": "↳ Learn from remote: Oscillate",
-          "dao_chieu": "Reverse (one button)",
-          "learn_dao_chieu": "↳ Learn from remote: Reverse (one button)",
+          "dao_chieu": "Change direction (one button)",
+          "learn_dao_chieu": "↳ Learn from remote: Change direction (one button)",
           "den": "Light",
           "learn_den": "↳ Learn from remote: Light",
           "thuan": "Forward",
@@ -313,10 +316,11 @@
           "tu_nhien": "Natural wind",
           "gio_thoang": "Breeze",
           "tuoc_nang": "Oscillate",
-          "dao_chieu": "Reverse (one button)",
+          "dao_chieu": "Change direction (one button)",
           "den": "Light",
           "hen_gio": "Off timer slider",
-          "dao_chieu_2": "Direction (two buttons)"
+          "thuan": "Forward",
+          "nguoc": "Reverse"
         }
       },
       "learn": {
@@ -349,7 +353,8 @@
       "learn_failed": "Not learned: {error}",
       "send_failed": "Not sent: {error}",
       "no_power_attribute": "This switch has no numeric attribute to read power from.",
-      "rf_not_supported": "This Broadlink can't send RF. Choose a Pro model (RM Pro, RM4 Pro)."
+      "rf_not_supported": "This Broadlink can't send RF. Choose a Pro model (RM Pro, RM4 Pro).",
+      "direction_pair": "Turn on both Forward and Reverse. If the remote has a single button, use Change direction."
     }
   },
   "selector": {
@@ -383,7 +388,7 @@
         "tu_nhien": "Natural wind",
         "gio_thoang": "Breeze",
         "tuoc_nang": "Oscillate",
-        "dao_chieu": "Reverse (one button)",
+        "dao_chieu": "Change direction (one button)",
         "den": "Light",
         "thuan": "Forward",
         "nguoc": "Reverse",

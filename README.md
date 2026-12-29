@@ -16,7 +16,7 @@ A Home Assistant custom integration that turns fans with an infrared (IR) or rad
 |---|---|
 | Both | On, Off, one-button Power, natural wind, breeze, off timer |
 | Stand fan | Oscillation |
-| Ceiling fan | Direction (one or two buttons), light |
+| Ceiling fan | Forward and reverse, one-button direction change, light |
 
 - Button codes: paste a Broadlink code (base64 or hex), learn from the remote, or reuse commands you already learned
 - Power switch: turned on before a command is sent

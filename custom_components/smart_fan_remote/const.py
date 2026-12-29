@@ -34,7 +34,7 @@ MODE_DIRECT = "direct"
 MODE_UPDOWN = "updown"
 MODE_CYCLE = "cycle"
 
-# Tên chức năng cũng là tên lệnh lưu trong Broadlink (trừ dao_chieu_2 và hen_gio).
+# Tên chức năng cũng là tên lệnh lưu trong Broadlink (trừ hen_gio).
 F_ON = "bat"
 F_OFF = "tat"
 F_TOGGLE = "nguon"
@@ -42,22 +42,29 @@ F_NATURAL = "tu_nhien"
 F_BREEZE = "gio_thoang"
 F_SWING = "tuoc_nang"
 F_REVERSE = "dao_chieu"
-F_DIRECTION = "dao_chieu_2"
+F_FORWARD = "thuan"
+F_BACKWARD = "nguoc"
 F_LIGHT = "den"
 F_TIMER = "hen_gio"
 
-CMD_FORWARD = "thuan"
-CMD_REVERSE = "nguoc"
 CMD_UP = "tang"
 CMD_DOWN = "giam"
 CMD_CYCLE = "toc_do"
 
 PRESETS = {"natural": F_NATURAL, "breeze": F_BREEZE}
 
-FEATURES_COMMON = [F_ON, F_OFF, F_TOGGLE, F_NATURAL, F_BREEZE, F_TIMER]
+_POWER = [F_ON, F_OFF, F_TOGGLE]
+_WIND = [F_NATURAL, F_BREEZE, F_TIMER]
 FEATURES_BY_TYPE = {
-    TYPE_STAND: [*FEATURES_COMMON, F_SWING],
-    TYPE_CEILING: [*FEATURES_COMMON, F_DIRECTION, F_REVERSE, F_LIGHT],
+    TYPE_STAND: [*_POWER, *_WIND, F_SWING],
+    TYPE_CEILING: [
+        *_POWER,
+        F_FORWARD,
+        F_BACKWARD,
+        F_REVERSE,
+        *_WIND,
+        F_LIGHT,
+    ],
 }
 
 
@@ -90,10 +97,18 @@ def commands_for(conf: dict) -> list[str]:
     else:
         commands.append(CMD_CYCLE)
     commands += [
-        f for f in (F_NATURAL, F_BREEZE, F_SWING, F_REVERSE, F_LIGHT) if f in features
+        f
+        for f in (
+            F_FORWARD,
+            F_BACKWARD,
+            F_REVERSE,
+            F_NATURAL,
+            F_BREEZE,
+            F_SWING,
+            F_LIGHT,
+        )
+        if f in features
     ]
-    if F_DIRECTION in features:
-        commands += [CMD_FORWARD, CMD_REVERSE]
     return commands
 
 

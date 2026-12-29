@@ -51,10 +51,11 @@
               "tu_nhien": "Gió tự nhiên",
               "gio_thoang": "Gió thoảng",
               "tuoc_nang": "Tuốc năng (quay trái phải)",
-              "dao_chieu": "Đảo chiều (một nút)",
+              "dao_chieu": "Đảo chiều (một nút đổi qua lại)",
               "den": "Đèn",
               "hen_gio": "Thanh hẹn giờ tắt",
-              "dao_chieu_2": "Đảo chiều (hai nút thuận/ngược)"
+              "thuan": "Gió thuận",
+              "nguoc": "Gió ngược"
             }
           }
         }
@@ -106,14 +107,14 @@
           "learn_gio_thoang": "↳ Học từ remote: Gió thoảng",
           "tuoc_nang": "Tuốc năng (quay trái phải)",
           "learn_tuoc_nang": "↳ Học từ remote: Tuốc năng (quay trái phải)",
-          "dao_chieu": "Đảo chiều (một nút)",
-          "learn_dao_chieu": "↳ Học từ remote: Đảo chiều (một nút)",
+          "dao_chieu": "Đảo chiều (một nút đổi qua lại)",
+          "learn_dao_chieu": "↳ Học từ remote: Đảo chiều (một nút đổi qua lại)",
           "den": "Đèn",
           "learn_den": "↳ Học từ remote: Đèn",
-          "thuan": "Chiều thuận",
-          "learn_thuan": "↳ Học từ remote: Chiều thuận",
-          "nguoc": "Chiều ngược",
-          "learn_nguoc": "↳ Học từ remote: Chiều ngược",
+          "thuan": "Gió thuận",
+          "learn_thuan": "↳ Học từ remote: Gió thuận",
+          "nguoc": "Gió ngược",
+          "learn_nguoc": "↳ Học từ remote: Gió ngược",
           "toc_do_1": "Số 1",
           "learn_toc_do_1": "↳ Học từ remote: Số 1",
           "toc_do_2": "Số 2",
@@ -149,7 +150,8 @@
       "wrong_code_type": "Mã không khớp loại remote đã chọn (IR hay RF).",
       "no_power_attribute": "Công tắc này không có thuộc tính nào dạng số để đo công suất.",
       "learn_failed": "Chưa học được: {error}",
-      "rf_not_supported": "Cục Broadlink này không phát được sóng RF. Chọn dòng Pro (RM Pro, RM4 Pro)."
+      "rf_not_supported": "Cục Broadlink này không phát được sóng RF. Chọn dòng Pro (RM Pro, RM4 Pro).",
+      "direction_pair": "Gió thuận và gió ngược phải bật cả hai. Remote chỉ có một nút thì dùng mục Đảo chiều."
     },
     "progress": {
       "learning": "Đang chuẩn bị học nút **{command}** (còn {left} nút)...",
@@ -214,10 +216,11 @@
               "tu_nhien": "Gió tự nhiên",
               "gio_thoang": "Gió thoảng",
               "tuoc_nang": "Tuốc năng (quay trái phải)",
-              "dao_chieu": "Đảo chiều (một nút)",
+              "dao_chieu": "Đảo chiều (một nút đổi qua lại)",
               "den": "Đèn",
               "hen_gio": "Thanh hẹn giờ tắt",
-              "dao_chieu_2": "Đảo chiều (hai nút thuận/ngược)"
+              "thuan": "Gió thuận",
+              "nguoc": "Gió ngược"
             }
           }
         }
@@ -269,14 +272,14 @@
           "learn_gio_thoang": "↳ Học từ remote: Gió thoảng",
           "tuoc_nang": "Tuốc năng (quay trái phải)",
           "learn_tuoc_nang": "↳ Học từ remote: Tuốc năng (quay trái phải)",
-          "dao_chieu": "Đảo chiều (một nút)",
-          "learn_dao_chieu": "↳ Học từ remote: Đảo chiều (một nút)",
+          "dao_chieu": "Đảo chiều (một nút đổi qua lại)",
+          "learn_dao_chieu": "↳ Học từ remote: Đảo chiều (một nút đổi qua lại)",
           "den": "Đèn",
           "learn_den": "↳ Học từ remote: Đèn",
-          "thuan": "Chiều thuận",
-          "learn_thuan": "↳ Học từ remote: Chiều thuận",
-          "nguoc": "Chiều ngược",
-          "learn_nguoc": "↳ Học từ remote: Chiều ngược",
+          "thuan": "Gió thuận",
+          "learn_thuan": "↳ Học từ remote: Gió thuận",
+          "nguoc": "Gió ngược",
+          "learn_nguoc": "↳ Học từ remote: Gió ngược",
           "toc_do_1": "Số 1",
           "learn_toc_do_1": "↳ Học từ remote: Số 1",
           "toc_do_2": "Số 2",
@@ -313,10 +316,11 @@
           "tu_nhien": "Gió tự nhiên",
           "gio_thoang": "Gió thoảng",
           "tuoc_nang": "Tuốc năng (quay trái phải)",
-          "dao_chieu": "Đảo chiều (một nút)",
+          "dao_chieu": "Đảo chiều (một nút đổi qua lại)",
           "den": "Đèn",
           "hen_gio": "Thanh hẹn giờ tắt",
-          "dao_chieu_2": "Đảo chiều (hai nút thuận/ngược)"
+          "thuan": "Gió thuận",
+          "nguoc": "Gió ngược"
         }
       },
       "learn": {
@@ -349,7 +353,8 @@
       "learn_failed": "Chưa học được: {error}",
       "send_failed": "Không gửi được: {error}",
       "no_power_attribute": "Công tắc này không có thuộc tính nào dạng số để đo công suất.",
-      "rf_not_supported": "Cục Broadlink này không phát được sóng RF. Chọn dòng Pro (RM Pro, RM4 Pro)."
+      "rf_not_supported": "Cục Broadlink này không phát được sóng RF. Chọn dòng Pro (RM Pro, RM4 Pro).",
+      "direction_pair": "Gió thuận và gió ngược phải bật cả hai. Remote chỉ có một nút thì dùng mục Đảo chiều."
     }
   },
   "selector": {
@@ -383,10 +388,10 @@
         "tu_nhien": "Gió tự nhiên",
         "gio_thoang": "Gió thoảng",
         "tuoc_nang": "Tuốc năng (quay trái phải)",
-        "dao_chieu": "Đảo chiều (một nút)",
+        "dao_chieu": "Đảo chiều (một nút đổi qua lại)",
         "den": "Đèn",
-        "thuan": "Chiều thuận",
-        "nguoc": "Chiều ngược",
+        "thuan": "Gió thuận",
+        "nguoc": "Gió ngược",
         "toc_do_1": "Số 1",
         "toc_do_2": "Số 2",
         "toc_do_3": "Số 3",

@@ -72,7 +72,7 @@ async def test_power(hass):
 
 async def test_cut_power_ceiling(hass):
     hass.states.async_set("switch.p","off")
-    e,s=await setup(hass,fan_type="quat_tran",features=["dao_chieu_2","den"],power_switch="switch.p")
+    e,s=await setup(hass,fan_type="quat_tran",features=["thuan","nguoc","den"],power_switch="switch.p")
     await fan(hass,"turn_on"); assert s==[("toc_do_1",1)] and hass.states.is_state("switch.p","on")
     await hass.services.async_call("light","turn_on",{"entity_id":"light.quat_light"},blocking=True)
     await fan(hass,"set_direction",direction="reverse"); assert s[-2:]==[("den",1),("nguoc",1)]
@@ -271,3 +271,15 @@ async def test_closing_dialog_stops_learning(hass):
     r=await o.async_configure(r["flow_id"],{"commands":["nguon"]})
     for _ in range(5): await asyncio.sleep(0)
     o.async_abort(r["flow_id"]); await hass.async_block_till_done(); assert ended==[1]
+
+async def test_migrate_direction(hass):
+    hass.states.async_set("remote.rm","on")
+    e=MockConfigEntry(domain=DOMAIN,title="Quat",version=1,minor_version=1,options={**BASE,"fan_type":"quat_tran","features":["nguon","dao_chieu_2"]}); e.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(e.entry_id); assert e.options["features"]==["nguon","thuan","nguoc"] and e.minor_version==2
+
+async def test_direction_needs_both_buttons(hass):
+    hass.states.async_set("remote.rm","on"); f=hass.config_entries.flow; r=await f.async_init(DOMAIN,context={"source":"user"})
+    r=await f.async_configure(r["flow_id"],{"name":"Q"}); r=await f.async_configure(r["flow_id"],{"brand":"A","fan_type":"quat_tran","remote":"remote.rm","command_type":"rf"})
+    c=lambda on:{"speed_mode":"direct","speed_count":6,"remember_speed":True,"press_delay":0.5,"features":{k:k in on for k in FEATURES_BY_TYPE["quat_tran"]}}
+    r=await f.async_configure(r["flow_id"],c(["tat","thuan"])); assert r["errors"]=={"base":"direction_pair"}
+    r=await f.async_configure(r["flow_id"],c(["tat","thuan","nguoc"])); assert r["step_id"]=="codes" and {"thuan","nguoc"}<={str(k) for k in r["data_schema"].schema}

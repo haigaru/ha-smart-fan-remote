@@ -19,8 +19,6 @@ from homeassistant.helpers.event import async_call_later, async_track_state_chan
 from homeassistant.util.unit_conversion import PowerConverter
 
 from .const import (
-    CMD_FORWARD,
-    CMD_REVERSE,
     CONF_BRAND,
     CONF_CODE_DEVICE,
     CONF_FAN_TYPE,
@@ -38,7 +36,8 @@ from .const import (
     CONF_SPEED_MODE,
     CONF_WATTS,
     DOMAIN,
-    F_DIRECTION,
+    F_BACKWARD,
+    F_FORWARD,
     F_OFF,
     F_ON,
     F_REVERSE,
@@ -318,9 +317,9 @@ class FanController:
 
     async def async_set_direction(self, direction: str) -> None:
         async with self._lock:
-            if F_DIRECTION in self.features:
+            if F_FORWARD in self.features:
                 await self._send(
-                    CMD_FORWARD if direction == "forward" else CMD_REVERSE
+                    F_FORWARD if direction == "forward" else F_BACKWARD
                 )
             elif direction != self.direction:
                 await self._send(F_REVERSE)

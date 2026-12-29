@@ -42,6 +42,8 @@ from .const import (
     CONF_SPEED_MODE,
     CONF_WATTS,
     DOMAIN,
+    F_BACKWARD,
+    F_FORWARD,
     F_LIGHT,
     F_OFF,
     F_TOGGLE,
@@ -94,6 +96,8 @@ def _feature_error(features: list[str], conf: dict[str, Any]) -> str | None:
         return "no_way_to_turn_off"
     if F_LIGHT in features and conf.get(CONF_POWER_SENSOR):
         return "light_with_power"
+    if (F_FORWARD in features) != (F_BACKWARD in features):
+        return "direction_pair"
     return None
 
 
@@ -482,6 +486,7 @@ class SmartFanRemoteConfigFlow(SettingsSteps, ConfigFlow, domain=DOMAIN):
     """Tạo quạt mới."""
 
     VERSION = 1
+    MINOR_VERSION = 2
 
     async def async_step_user(self, user_input=None) -> ConfigFlowResult:
         if user_input is not None:

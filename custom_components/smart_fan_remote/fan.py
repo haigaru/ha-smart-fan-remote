@@ -16,7 +16,7 @@ from homeassistant.util.percentage import (
     ranged_value_to_percentage,
 )
 
-from .const import F_DIRECTION, F_REVERSE, F_SWING, PRESETS
+from .const import F_FORWARD, F_REVERSE, F_SWING, PRESETS
 from .controller import ControllerEntityMixin, FanController
 
 
@@ -57,7 +57,7 @@ class SmartFanRemote(ControllerEntityMixin, FanEntity, RestoreEntity):
             self._attr_preset_modes = presets
         if F_SWING in controller.features:
             features |= FanEntityFeature.OSCILLATE
-        if F_DIRECTION in controller.features or F_REVERSE in controller.features:
+        if F_FORWARD in controller.features or F_REVERSE in controller.features:
             features |= FanEntityFeature.DIRECTION
         self._attr_supported_features = features
 

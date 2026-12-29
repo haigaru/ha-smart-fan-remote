@@ -16,7 +16,7 @@ Biến quạt dùng remote hồng ngoại (IR) hoặc sóng radio (RF) thành en
 |---|---|
 | Cả hai | Nút Bật, nút Tắt, nút Bật/tắt chung, gió tự nhiên, gió thoảng, hẹn giờ tắt |
 | Quạt cây | Tuốc năng (quay trái phải) |
-| Quạt trần | Đảo chiều (một hoặc hai nút), đèn |
+| Quạt trần | Gió thuận, gió ngược, đảo chiều một nút, đèn |
 
 - Mã lệnh: dán mã Broadlink (base64 hoặc hex), học trực tiếp từ remote, hoặc dùng lại lệnh đã học
 - Công tắc nguồn: tự cấp điện trước khi gửi lệnh
@@ -63,7 +63,7 @@ Sau đó vào **Cài đặt → Thiết bị & dịch vụ → Thêm tích hợp
 | Số 1, 2, 3... | `toc_do_1`, `toc_do_2`... | Gió tự nhiên | `tu_nhien` |
 | Tăng / giảm | `tang` / `giam` | Gió thoảng | `gio_thoang` |
 | Xoay vòng | `toc_do` | Tuốc năng | `tuoc_nang` |
-| Bật / tắt | `bat` / `tat` | Chiều thuận / ngược | `thuan` / `nguoc` |
+| Bật / tắt | `bat` / `tat` | Gió thuận / ngược | `thuan` / `nguoc` |
 | Bật/tắt chung | `nguon` | Đảo chiều một nút | `dao_chieu` |
 | Đèn | `den` | | |
 
