@@ -34,6 +34,7 @@ from .const import (
     CONF_SETTLE,
     CONF_SPEED_COUNT,
     CONF_SPEED_MODE,
+    CONF_WAKE,
     CONF_WATTS,
     DOMAIN,
     F_BACKWARD,
@@ -48,6 +49,7 @@ from .const import (
     detect_level,
     remote_command,
     speed_presses,
+    wake_command,
 )
 
 POWER_ON_DELAY = 2  # giây chờ mạch quạt khởi động sau khi cấp nguồn
@@ -82,6 +84,8 @@ class FanController:
         self.oscillating = False
         self.direction = "forward"
 
+        self._wake = self.conf.get(CONF_WAKE, 0)
+        self._last_press: float | None = None  # None: coi như màn hình đã tắt
         self._lock = asyncio.Lock()
         self._listeners: list[Callable[[], None]] = []
         self._check_unsub: CALLBACK_TYPE | None = None
@@ -196,9 +200,11 @@ class FanController:
         if level == 0:
             self._set_off()
         else:
+            if not self.is_on:  # vừa bật bằng remote tay, màn hình còn sáng
+                self._last_press = self._now()
             self.is_on = True
             # Gió tự nhiên/thoảng làm công suất lên xuống nên không suy ra số.
-            if self.preset is None:
+            if self.preset is None and self.conf[CONF_WATTS]:
                 self.level = level
         self.notify()
 
@@ -219,17 +225,37 @@ class FanController:
     async def _send(self, command: str, presses: int = 1) -> None:
         if presses < 1:
             return
+        commands = [command]
+        # Màn hình quạt đã tắt thì lần bấm đầu chỉ đánh thức, phải bấm thêm một lần.
+        # Quạt đang tắt hẳn thì nút nguồn ăn ngay.
+        if self._wake and self.is_on and self._screen_off:
+            wake = wake_command(self.conf[CONF_SPEED_MODE], command, self.level)
+            if wake == command:
+                presses += 1
+            else:
+                commands.insert(0, wake)
         await self.hass.services.async_call(
             "remote",
             "send_command",
             {
                 "entity_id": self.conf[CONF_REMOTE],
                 "device": self.conf[CONF_CODE_DEVICE],
-                "command": [remote_command(self.entry.options, command)],
+                "command": [remote_command(self.entry.options, c) for c in commands],
                 "num_repeats": presses,
                 "delay_secs": self.conf[CONF_PRESS_DELAY],
             },
             blocking=True,
+        )
+        self._last_press = self._now()
+
+    def _now(self) -> float:
+        return self.hass.loop.time()
+
+    @property
+    def _screen_off(self) -> bool:
+        return (
+            self._last_press is None
+            or self._now() - self._last_press >= self._wake
         )
 
     async def _ensure_power(self) -> bool:
@@ -265,7 +291,6 @@ class FanController:
             current,
             target,
             self.count,
-            trusted=self.sensor is not None and self.preset is None,
         )
         await self._send(command, presses)
         self.is_on = True

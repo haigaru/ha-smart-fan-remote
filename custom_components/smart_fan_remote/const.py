@@ -17,6 +17,7 @@ CONF_SPEED_COUNT = "speed_count"
 CONF_FEATURES = "features"
 CONF_REMEMBER = "remember_speed"
 CONF_PRESS_DELAY = "press_delay"
+CONF_WAKE = "wake_after"
 CONF_POWER_SWITCH = "power_switch"
 CONF_POWER_SENSOR = "power_sensor"
 CONF_POWER_ATTRIBUTE = "power_attribute"
@@ -188,7 +189,7 @@ def remote_command(conf: dict, command: str) -> str:
 
 
 def speed_presses(
-    mode: str, current: int, target: int, count: int, trusted: bool
+    mode: str, current: int, target: int, count: int
 ) -> tuple[str, int]:
     """Nút cần bấm và số lần bấm để đi từ số current sang target (0 = đang tắt)."""
     if mode == MODE_DIRECT:
@@ -197,16 +198,29 @@ def speed_presses(
         return CMD_CYCLE, target if current == 0 else (target - current) % count
     if current == 0:
         return CMD_UP, target
-    # Không có cảm biến công suất: về hai đầu thì bấm dư cho chắc, tự hết lệch.
-    if not trusted and target == 1:
-        return CMD_DOWN, count - 1
-    if not trusted and target == count:
-        return CMD_UP, count - 1
     return (CMD_UP if target > current else CMD_DOWN), abs(target - current)
 
 
 def detect_level(power: float, off_watts: float, watts: list[float]) -> int:
-    """Suy ra số quạt từ công suất: 0 = tắt, còn lại là số có mức W gần nhất."""
+    """Suy ra số quạt từ công suất: 0 = tắt, còn lại là số có mức W gần nhất.
+
+    watts rỗng thì chỉ biết bật hay tắt: trả về 0 hoặc 1.
+    """
     if power <= off_watts:
         return 0
+    if not watts:
+        return 1
     return min(range(len(watts)), key=lambda i: abs(watts[i] - power)) + 1
+
+
+def wake_command(mode: str, command: str, level: int) -> str:
+    """Nút bấm để đánh thức màn hình trước khi gửi command.
+
+    Nút số/tăng/giảm tự đánh thức bằng chính nó. Nút khác (nguồn, quay...) mượn
+    nút tốc độ: lỡ màn hình đang sáng thì không thành tắt rồi bật lại.
+    """
+    if command in (CMD_UP, CMD_DOWN, CMD_CYCLE) or command.startswith("toc_do_"):
+        return command
+    if mode == MODE_DIRECT:
+        return f"toc_do_{level}"
+    return CMD_CYCLE if mode == MODE_CYCLE else CMD_UP

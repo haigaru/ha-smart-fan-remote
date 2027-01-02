@@ -79,6 +79,12 @@ Bật **Học từ remote** ở những nút cần học rồi bấm Gửi. Khi 
 
 HA chọn số có mức W gần nhất. Khi quạt chạy gió tự nhiên hoặc gió thoảng, công suất lên xuống liên tục nên chỉ nhận biết được bật hay tắt.
 
+Nếu các số tốn điện gần bằng nhau, để trống tất cả các số. HA sẽ chỉ dùng công suất để biết quạt bật hay tắt.
+
+## Quạt tự tắt màn hình
+
+Một số quạt tắt màn hình sau một lúc, và lần bấm đầu tiên chỉ làm sáng màn hình. Điền số giây vào ô **Màn hình quạt tự tắt sau**. Nếu đã quá thời gian đó kể từ lệnh trước, HA bấm thêm đúng một lần rồi mới gửi lệnh. Trong thời gian đó thì không bấm thêm.
+
 ## Sửa trạng thái bị lệch
 
 Không có cảm biến công suất thì HA chỉ nhớ lệnh cuối cùng đã gửi. Nếu lệch, dùng action `smart_fan_remote.sync_state` để sửa trạng thái mà không phát lệnh:

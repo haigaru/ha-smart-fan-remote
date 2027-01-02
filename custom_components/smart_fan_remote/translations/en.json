@@ -34,13 +34,15 @@
           "remember_speed": "Fan remembers its last speed",
           "press_delay": "Delay between presses",
           "power_switch": "Power switch or plug",
-          "power_sensor": "Power sensor or metering plug"
+          "power_sensor": "Power sensor or metering plug",
+          "wake_after": "Fan display turns off after"
         },
         "data_description": {
           "remember_speed": "Turn off if the fan always starts at speed 1.",
           "press_delay": "Increase if the fan misses presses.",
           "power_switch": "Optional. Turned on before sending commands. If the remote has no off button, this switch turns the fan off.",
-          "power_sensor": "Optional. Used to work out the actual speed. If the plug has no separate power sensor, choose its switch and pick the attribute on the next page."
+          "power_sensor": "Optional. Used to work out the actual speed. If the plug has no separate power sensor, choose its switch and pick the attribute on the next page.",
+          "wake_after": "Leave 0 if it doesn't. For fans whose display goes dark, so that the first press only wakes it. After this time, Home Assistant presses exactly once more before sending a command."
         },
         "sections": {
           "features": {
@@ -64,7 +66,7 @@
       },
       "power": {
         "title": "Power at each speed",
-        "description": "Sensor `{sensor}` reads **{current} W** (when this page opened).\n\nRun the fan at each speed, wait about 1 minute, then enter the wattage.",
+        "description": "Sensor `{sensor}` reads **{current} W** (when this page opened).\n\nRun the fan at each speed, wait about 1 minute, then enter the wattage.\n\nIf the speeds use nearly the same power, **leave all of them empty**: power is then only used to tell on from off.",
         "data": {
           "off_watts": "Treat as off at or below",
           "settle_time": "Settling time",
@@ -156,7 +158,8 @@
       "direction_pair": "Turn on both Forward and Reverse. If the remote has a single button, use Change direction.",
       "no_signal_ir": "No signal within 30 seconds. Point the remote straight at the Broadlink from 5–10 cm and try again.",
       "no_signal_rf": "Nothing received on {frequency} MHz within 30 seconds. Hold the remote next to the Broadlink and try again. If that fails, change the frequency to 315 under Edit settings.",
-      "invalid_frequency": "The frequency must be a number from 300 to 950 (MHz)."
+      "invalid_frequency": "The frequency must be a number from 300 to 950 (MHz).",
+      "watts_incomplete": "Enter the power for every speed, or leave them all empty."
     },
     "progress": {
       "press_ir": "👉 **Press** the **{command}** button **once** on the remote ({left} left).\n\nPoint the remote at the Broadlink from 5–10 cm. You have 30 seconds.\n\n{done}",
@@ -201,13 +204,15 @@
           "remember_speed": "Fan remembers its last speed",
           "press_delay": "Delay between presses",
           "power_switch": "Power switch or plug",
-          "power_sensor": "Power sensor or metering plug"
+          "power_sensor": "Power sensor or metering plug",
+          "wake_after": "Fan display turns off after"
         },
         "data_description": {
           "remember_speed": "Turn off if the fan always starts at speed 1.",
           "press_delay": "Increase if the fan misses presses.",
           "power_switch": "Optional. Turned on before sending commands. If the remote has no off button, this switch turns the fan off.",
-          "power_sensor": "Optional. Used to work out the actual speed. If the plug has no separate power sensor, choose its switch and pick the attribute on the next page."
+          "power_sensor": "Optional. Used to work out the actual speed. If the plug has no separate power sensor, choose its switch and pick the attribute on the next page.",
+          "wake_after": "Leave 0 if it doesn't. For fans whose display goes dark, so that the first press only wakes it. After this time, Home Assistant presses exactly once more before sending a command."
         },
         "sections": {
           "features": {
@@ -231,7 +236,7 @@
       },
       "power": {
         "title": "Power at each speed",
-        "description": "Sensor `{sensor}` reads **{current} W** (when this page opened).\n\nRun the fan at each speed, wait about 1 minute, then enter the wattage.",
+        "description": "Sensor `{sensor}` reads **{current} W** (when this page opened).\n\nRun the fan at each speed, wait about 1 minute, then enter the wattage.\n\nIf the speeds use nearly the same power, **leave all of them empty**: power is then only used to tell on from off.",
         "data": {
           "off_watts": "Treat as off at or below",
           "settle_time": "Settling time",
@@ -352,7 +357,8 @@
       "direction_pair": "Turn on both Forward and Reverse. If the remote has a single button, use Change direction.",
       "no_signal_ir": "No signal within 30 seconds. Point the remote straight at the Broadlink from 5–10 cm and try again.",
       "no_signal_rf": "Nothing received on {frequency} MHz within 30 seconds. Hold the remote next to the Broadlink and try again. If that fails, change the frequency to 315 under Edit settings.",
-      "invalid_frequency": "The frequency must be a number from 300 to 950 (MHz)."
+      "invalid_frequency": "The frequency must be a number from 300 to 950 (MHz).",
+      "watts_incomplete": "Enter the power for every speed, or leave them all empty."
     }
   },
   "selector": {

@@ -41,6 +41,7 @@ from .const import (
     CONF_SETTLE,
     CONF_SPEED_COUNT,
     CONF_SPEED_MODE,
+    CONF_WAKE,
     CONF_WATTS,
     DEFAULT_FREQUENCY,
     DOMAIN,
@@ -220,6 +221,7 @@ class SettingsSteps:
                 ),
                 vol.Required(CONF_REMEMBER, default=True): sel.BooleanSelector(),
                 vol.Required(CONF_PRESS_DELAY, default=0.5): _number(0.2, 3, 0.1, "s"),
+                vol.Required(CONF_WAKE, default=0): _number(0, 600, 1, "s"),
                 vol.Optional(CONF_POWER_SWITCH): sel.EntitySelector(
                     sel.EntitySelectorConfig(domain="switch")
                 ),
@@ -271,9 +273,11 @@ class SettingsSteps:
         if user_input is not None:
             values = user_input
             saved = user_input.get(CONF_POWER_ATTRIBUTE, saved)
-            watts = [user_input[key] for key in keys]
+            watts = [user_input[key] for key in keys if user_input.get(key)]
             steps = [user_input[CONF_OFF_WATTS], *watts]
-            if any(low >= high for low, high in zip(steps, steps[1:])):
+            if watts and len(watts) < len(keys):
+                errors["base"] = "watts_incomplete"
+            elif any(low >= high for low, high in zip(steps, steps[1:])):
                 errors["base"] = "watts_not_ascending"
             else:
                 self.conf[CONF_OFF_WATTS] = user_input[CONF_OFF_WATTS]
@@ -302,7 +306,7 @@ class SettingsSteps:
             {
                 **fields,
                 vol.Required(CONF_OFF_WATTS, default=2): _number(0, 100, 0.1, "W"),
-                **{vol.Required(key): _number(0.1, 500, 0.1, "W") for key in keys},
+                **{vol.Optional(key): _number(0.1, 500, 0.1, "W") for key in keys},
                 vol.Required(CONF_SETTLE, default=15): _number(3, 120, 1, "s"),
             }
         )

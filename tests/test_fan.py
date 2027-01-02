@@ -36,11 +36,10 @@ async def test_codes(hass):
 
 def test_logic():
     assert normalize_code("b64:"+IR.rstrip("="),"ir")==IR==normalize_code(IRHEX,"ir")
-    assert speed_presses("cycle",3,1,3,False)==("toc_do",1)
-    assert speed_presses("cycle",0,2,3,False)==("toc_do",2)
-    assert speed_presses("updown",2,1,5,False)==("giam",4)
-    assert speed_presses("updown",2,1,5,True)==("giam",1)
-    assert speed_presses("updown",2,4,5,False)==("tang",2)
+    assert speed_presses("cycle",3,1,3)==("toc_do",1)
+    assert speed_presses("cycle",0,2,3)==("toc_do",2)
+    assert speed_presses("updown",2,1,5)==("giam",1)
+    assert speed_presses("updown",2,4,5)==("tang",2)
     assert [detect_level(w,2,[20,30,45]) for w in (0,2,3,24,26,44,60)]==[0,0,1,1,2,3,3]
 
 async def test_direct(hass):
@@ -262,3 +261,38 @@ async def test_relearn_and_close(hass,monkeypatch):
     for _ in range(20): await asyncio.sleep(0.005)
     n=api.cancelled; o.async_abort(r["flow_id"]); await hass.async_block_till_done()
     assert api.cancelled==n+1 and e.options["codes"]=={"nguon":base64.b64encode(A).decode()}  # nút đã học được lưu, đóng cửa sổ thì ngừng học
+
+
+async def test_screen_wake(hass, monkeypatch):
+    """Chỉ bấm đánh thức khi quạt đang chạy và đã quá thời gian tắt màn hình."""
+    sent=[]
+    now=[1000.0]
+    monkeypatch.setattr(c.FanController,"_now",lambda self: now[0])
+    e,_=await setup(hass,speed_mode="updown",speed_count=6,wake_after=60,codes={})
+    async def send(call): sent.append((call.data["command"],call.data["num_repeats"]))
+    hass.services.async_register("remote","send_command",send)
+    async def go(s,**d): sent.clear(); await fan(hass,s,**d); return list(sent)
+    assert await go("turn_on")==[(["nguon"],1)]  # quạt đang tắt: không đánh thức
+    now[0]+=59; assert await go("set_percentage",percentage=50)==[(["tang"],2)]  # 1 -> 3, màn hình còn sáng
+    now[0]+=60; assert await go("set_percentage",percentage=33)==[(["giam"],2)]  # 3 -> 2, thêm 1 lần đánh thức
+    now[0]+=10; assert await go("set_percentage",percentage=16)==[(["giam"],1)]  # về số 1 không bấm dư
+    now[0]+=61; assert await go("oscillate",oscillating=True)==[(["tang","tuoc_nang"],1)]
+    now[0]+=61; assert await go("turn_off")==[(["tang","nguon"],1)]
+    now[0]+=500; assert await go("turn_on")==[(["nguon"],1)]
+    await go("turn_off"); now[0]+=500
+    c_=e.runtime_data; c_.is_on=True; c_._last_press=None  # sau khi HA khởi động lại
+    assert (await go("turn_off"))[0][0]==["tang","nguon"]
+
+def test_wake_command():
+    assert [wake_command(m,"nguon",4) for m in ("direct","updown","cycle")]==["toc_do_4","tang","toc_do"]
+    assert wake_command("direct","toc_do_2",4)=="toc_do_2"
+
+async def test_power_on_off_only(hass):
+    """Không khai báo W từng số: công suất chỉ sửa trạng thái bật/tắt, giữ nguyên số."""
+    hass.states.async_set("sensor.w","0",{"unit_of_measurement":"W"})
+    e,s=await setup(hass,**{**POWER,"watts":[]})
+    await fan(hass,"set_percentage",percentage=100); assert st(hass).attributes["speed_level"]==3
+    hass.states.async_set("sensor.w","9",{"unit_of_measurement":"W"}); await hass.async_block_till_done(); await later(hass,11)
+    assert st(hass).state=="on" and st(hass).attributes["speed_level"]==3
+    hass.states.async_set("sensor.w","0.6",{"unit_of_measurement":"W"}); await hass.async_block_till_done(); await later(hass,11)
+    assert st(hass).state=="off"

@@ -82,6 +82,12 @@ In **Learned code set**, choose the `device` name you used when learning. Comman
 
 The speed with the closest wattage wins. In natural wind and breeze modes the power keeps changing, so only on or off is detected.
 
+If the speeds use nearly the same power, leave all of them empty. Power is then only used to tell on from off.
+
+## Fans that turn off their display
+
+Some fans turn off their display after a while, and the first press only wakes it. Enter that time in **Fan display turns off after**. If it has passed since the last command, Home Assistant presses exactly once more before sending the command. Within that time it adds nothing.
+
 ## Correcting the state
 
 Without a power sensor, Home Assistant only knows the last command it sent. If that drifts, correct it without sending anything:

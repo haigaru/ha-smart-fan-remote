@@ -34,13 +34,15 @@
           "remember_speed": "Quạt nhớ số cũ khi bật lại",
           "press_delay": "Khoảng cách giữa hai lần bấm",
           "power_switch": "Công tắc hoặc ổ cắm nguồn",
-          "power_sensor": "Cảm biến hoặc ổ cắm đo công suất"
+          "power_sensor": "Cảm biến hoặc ổ cắm đo công suất",
+          "wake_after": "Màn hình quạt tự tắt sau"
         },
         "data_description": {
           "remember_speed": "Tắt mục này nếu quạt luôn bật lên ở số 1.",
           "press_delay": "Tăng lên nếu quạt bỏ sót lần bấm.",
           "power_switch": "Không bắt buộc. Tự bật trước khi gửi lệnh. Nếu remote không có nút tắt, HA tắt quạt bằng công tắc này.",
-          "power_sensor": "Không bắt buộc. Dùng để biết quạt đang chạy số mấy. Nếu ổ cắm không có cảm biến W riêng, chọn chính công tắc của ổ cắm, trang sau sẽ chọn thuộc tính."
+          "power_sensor": "Không bắt buộc. Dùng để biết quạt đang chạy số mấy. Nếu ổ cắm không có cảm biến W riêng, chọn chính công tắc của ổ cắm, trang sau sẽ chọn thuộc tính.",
+          "wake_after": "Để 0 nếu không có. Dùng cho quạt tắt màn hình sau một lúc và lần bấm đầu tiên chỉ làm sáng màn hình. Quá thời gian này, HA bấm thêm đúng một lần trước khi gửi lệnh."
         },
         "sections": {
           "features": {
@@ -64,7 +66,7 @@
       },
       "power": {
         "title": "Công suất từng số",
-        "description": "Cảm biến `{sensor}` đang đo **{current} W** (số tại lúc mở trang này).\n\nBật quạt từng số, chờ khoảng 1 phút cho ổn định rồi ghi số W vào đây.",
+        "description": "Cảm biến `{sensor}` đang đo **{current} W** (số tại lúc mở trang này).\n\nBật quạt từng số, chờ khoảng 1 phút cho ổn định rồi ghi số W vào đây.\n\nNếu các số tốn điện gần bằng nhau, **để trống tất cả các số**: HA chỉ dùng công suất để biết quạt bật hay tắt.",
         "data": {
           "off_watts": "Coi là tắt khi từ mức này trở xuống",
           "settle_time": "Thời gian chờ ổn định",
@@ -156,7 +158,8 @@
       "direction_pair": "Gió thuận và gió ngược phải bật cả hai. Remote chỉ có một nút thì dùng mục Đảo chiều.",
       "no_signal_ir": "Không nhận được tín hiệu trong 30 giây. Chĩa remote thẳng vào cục Broadlink, cách 5–10 cm rồi học lại.",
       "no_signal_rf": "Không nhận được sóng ở {frequency} MHz trong 30 giây. Cầm remote sát cục Broadlink rồi học lại. Vẫn không được thì đổi tần số sang 315 ở phần Sửa thông số.",
-      "invalid_frequency": "Tần số phải là số từ 300 đến 950 (MHz)."
+      "invalid_frequency": "Tần số phải là số từ 300 đến 950 (MHz).",
+      "watts_incomplete": "Điền công suất cho tất cả các số, hoặc để trống hết."
     },
     "progress": {
       "press_ir": "👉 **Bấm nhanh một lần** nút **{command}** trên remote (còn {left} nút).\n\nChĩa remote vào cục Broadlink, cách 5–10 cm. Có 30 giây.\n\n{done}",
@@ -201,13 +204,15 @@
           "remember_speed": "Quạt nhớ số cũ khi bật lại",
           "press_delay": "Khoảng cách giữa hai lần bấm",
           "power_switch": "Công tắc hoặc ổ cắm nguồn",
-          "power_sensor": "Cảm biến hoặc ổ cắm đo công suất"
+          "power_sensor": "Cảm biến hoặc ổ cắm đo công suất",
+          "wake_after": "Màn hình quạt tự tắt sau"
         },
         "data_description": {
           "remember_speed": "Tắt mục này nếu quạt luôn bật lên ở số 1.",
           "press_delay": "Tăng lên nếu quạt bỏ sót lần bấm.",
           "power_switch": "Không bắt buộc. Tự bật trước khi gửi lệnh. Nếu remote không có nút tắt, HA tắt quạt bằng công tắc này.",
-          "power_sensor": "Không bắt buộc. Dùng để biết quạt đang chạy số mấy. Nếu ổ cắm không có cảm biến W riêng, chọn chính công tắc của ổ cắm, trang sau sẽ chọn thuộc tính."
+          "power_sensor": "Không bắt buộc. Dùng để biết quạt đang chạy số mấy. Nếu ổ cắm không có cảm biến W riêng, chọn chính công tắc của ổ cắm, trang sau sẽ chọn thuộc tính.",
+          "wake_after": "Để 0 nếu không có. Dùng cho quạt tắt màn hình sau một lúc và lần bấm đầu tiên chỉ làm sáng màn hình. Quá thời gian này, HA bấm thêm đúng một lần trước khi gửi lệnh."
         },
         "sections": {
           "features": {
@@ -231,7 +236,7 @@
       },
       "power": {
         "title": "Công suất từng số",
-        "description": "Cảm biến `{sensor}` đang đo **{current} W** (số tại lúc mở trang này).\n\nBật quạt từng số, chờ khoảng 1 phút cho ổn định rồi ghi số W vào đây.",
+        "description": "Cảm biến `{sensor}` đang đo **{current} W** (số tại lúc mở trang này).\n\nBật quạt từng số, chờ khoảng 1 phút cho ổn định rồi ghi số W vào đây.\n\nNếu các số tốn điện gần bằng nhau, **để trống tất cả các số**: HA chỉ dùng công suất để biết quạt bật hay tắt.",
         "data": {
           "off_watts": "Coi là tắt khi từ mức này trở xuống",
           "settle_time": "Thời gian chờ ổn định",
@@ -352,7 +357,8 @@
       "direction_pair": "Gió thuận và gió ngược phải bật cả hai. Remote chỉ có một nút thì dùng mục Đảo chiều.",
       "no_signal_ir": "Không nhận được tín hiệu trong 30 giây. Chĩa remote thẳng vào cục Broadlink, cách 5–10 cm rồi học lại.",
       "no_signal_rf": "Không nhận được sóng ở {frequency} MHz trong 30 giây. Cầm remote sát cục Broadlink rồi học lại. Vẫn không được thì đổi tần số sang 315 ở phần Sửa thông số.",
-      "invalid_frequency": "Tần số phải là số từ 300 đến 950 (MHz)."
+      "invalid_frequency": "Tần số phải là số từ 300 đến 950 (MHz).",
+      "watts_incomplete": "Điền công suất cho tất cả các số, hoặc để trống hết."
     }
   },
   "selector": {
