@@ -66,7 +66,7 @@
       },
       "power": {
         "title": "Công suất từng số",
-        "description": "Cảm biến `{sensor}` đang đo **{current} W** (số tại lúc mở trang này).\n\nBật quạt từng số, chờ khoảng 1 phút cho ổn định rồi ghi số W vào đây.\n\nNếu các số tốn điện gần bằng nhau, **để trống tất cả các số**: HA chỉ dùng công suất để biết quạt bật hay tắt.",
+        "description": "Cảm biến `{sensor}` đang đo **{current} W** (số tại lúc mở trang này).\n\nBật quạt từng số, chờ khoảng 1 phút cho ổn định rồi ghi số W vào đây.\n\nCác số được phép bằng nhau. Các số chênh không quá 3 W thì HA không phân biệt được và giữ số đang hiện. **Để trống tất cả** nếu chỉ muốn biết quạt bật hay tắt.",
         "data": {
           "off_watts": "Coi là tắt khi từ mức này trở xuống",
           "settle_time": "Thời gian chờ ổn định",
@@ -149,7 +149,7 @@
     "error": {
       "no_way_to_turn_off": "Chưa có cách tắt quạt: bật nút Tắt, bật nút Bật/tắt chung hoặc chọn công tắc nguồn.",
       "light_with_power": "Đèn làm sai số đo công suất, nên không dùng chung nút đèn với cảm biến công suất.",
-      "watts_not_ascending": "Công suất phải tăng dần: mức tắt < số 1 < số 2...",
+      "watts_not_ascending": "Công suất không được giảm dần: mức tắt < số 1 ≤ số 2 ≤ số 3...",
       "invalid_code": "Không phải mã Broadlink hợp lệ.",
       "wrong_code_type": "Mã không khớp loại remote đã chọn (IR hay RF).",
       "no_power_attribute": "Công tắc này không có thuộc tính nào dạng số để đo công suất.",
@@ -236,7 +236,7 @@
       },
       "power": {
         "title": "Công suất từng số",
-        "description": "Cảm biến `{sensor}` đang đo **{current} W** (số tại lúc mở trang này).\n\nBật quạt từng số, chờ khoảng 1 phút cho ổn định rồi ghi số W vào đây.\n\nNếu các số tốn điện gần bằng nhau, **để trống tất cả các số**: HA chỉ dùng công suất để biết quạt bật hay tắt.",
+        "description": "Cảm biến `{sensor}` đang đo **{current} W** (số tại lúc mở trang này).\n\nBật quạt từng số, chờ khoảng 1 phút cho ổn định rồi ghi số W vào đây.\n\nCác số được phép bằng nhau. Các số chênh không quá 3 W thì HA không phân biệt được và giữ số đang hiện. **Để trống tất cả** nếu chỉ muốn biết quạt bật hay tắt.",
         "data": {
           "off_watts": "Coi là tắt khi từ mức này trở xuống",
           "settle_time": "Thời gian chờ ổn định",
@@ -347,7 +347,7 @@
     "error": {
       "no_way_to_turn_off": "Chưa có cách tắt quạt: bật nút Tắt, bật nút Bật/tắt chung hoặc chọn công tắc nguồn.",
       "light_with_power": "Đèn làm sai số đo công suất, nên không dùng chung nút đèn với cảm biến công suất.",
-      "watts_not_ascending": "Công suất phải tăng dần: mức tắt < số 1 < số 2...",
+      "watts_not_ascending": "Công suất không được giảm dần: mức tắt < số 1 ≤ số 2 ≤ số 3...",
       "invalid_code": "Không phải mã Broadlink hợp lệ.",
       "wrong_code_type": "Mã không khớp loại remote đã chọn (IR hay RF).",
       "learn_failed": "Chưa học được: {error}",

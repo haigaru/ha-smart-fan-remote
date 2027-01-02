@@ -29,6 +29,8 @@ CONF_FREQUENCY = "rf_frequency"
 
 DEFAULT_FREQUENCY = "433.92"  # MHz
 
+SAME_WATTS = 3  # lệch nhau trong mức này thì coi như không phân biệt được
+
 IR_TYPE = 0x26  # byte đầu của gói IR
 
 TYPE_STAND = "quat_cay"
@@ -201,16 +203,22 @@ def speed_presses(
     return (CMD_UP if target > current else CMD_DOWN), abs(target - current)
 
 
-def detect_level(power: float, off_watts: float, watts: list[float]) -> int:
+def detect_level(
+    power: float, off_watts: float, watts: list[float], current: int
+) -> int:
     """Suy ra số quạt từ công suất: 0 = tắt, còn lại là số có mức W gần nhất.
 
-    watts rỗng thì chỉ biết bật hay tắt: trả về 0 hoặc 1.
+    Các số tốn điện gần bằng nhau thì không phân biệt được, nên giữ số hiện tại
+    nếu nó cùng mức. watts rỗng thì chỉ biết bật hay tắt.
     """
     if power <= off_watts:
         return 0
     if not watts:
-        return 1
-    return min(range(len(watts)), key=lambda i: abs(watts[i] - power)) + 1
+        return current
+    level = min(range(len(watts)), key=lambda i: abs(watts[i] - power)) + 1
+    if abs(watts[current - 1] - watts[level - 1]) <= SAME_WATTS:
+        return current
+    return level
 
 
 def wake_command(mode: str, command: str, level: int) -> str:

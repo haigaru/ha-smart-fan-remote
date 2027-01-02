@@ -16,6 +16,7 @@ from homeassistant.const import (
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.event import async_call_later, async_track_state_change_event
+from homeassistant.util import dt as dt_util
 from homeassistant.util.unit_conversion import PowerConverter
 
 from .const import (
@@ -86,6 +87,7 @@ class FanController:
 
         self._wake = self.conf.get(CONF_WAKE, 0)
         self._last_press: float | None = None  # None: coi như màn hình đã tắt
+        self._last_command = dt_util.utc_from_timestamp(0)
         self._lock = asyncio.Lock()
         self._listeners: list[Callable[[], None]] = []
         self._check_unsub: CALLBACK_TYPE | None = None
@@ -151,6 +153,9 @@ class FanController:
         if self.switch_is_off:
             return 0
         state = self.hass.states.get(self.sensor)
+        # Ổ cắm có thể vài phút mới báo lại: số đo trước lệnh cuối không còn đúng.
+        if state is None or state.last_reported <= self._last_command:
+            return None
         attribute = self.conf.get(CONF_POWER_ATTRIBUTE)
         try:
             if attribute:  # công suất nằm trong thuộc tính của ổ cắm, tính theo W
@@ -163,7 +168,9 @@ class FanController:
                 )
         except (AttributeError, KeyError, TypeError, ValueError):
             return None
-        return detect_level(power, self.conf[CONF_OFF_WATTS], self.conf[CONF_WATTS])
+        return detect_level(
+            power, self.conf[CONF_OFF_WATTS], self.conf[CONF_WATTS], self.level
+        )
 
     @callback
     def _power_changed(self, _event) -> None:
@@ -200,11 +207,12 @@ class FanController:
         if level == 0:
             self._set_off()
         else:
-            if not self.is_on:  # vừa bật bằng remote tay, màn hình còn sáng
-                self._last_press = self._now()
+            # Vừa có người bấm remote tay, màn hình còn sáng.
+            if not self.is_on or (self.preset is None and level != self.level):
+                self._last_press = self._now() - self.conf[CONF_SETTLE]
             self.is_on = True
             # Gió tự nhiên/thoảng làm công suất lên xuống nên không suy ra số.
-            if self.preset is None and self.conf[CONF_WATTS]:
+            if self.preset is None:
                 self.level = level
         self.notify()
 
@@ -217,6 +225,7 @@ class FanController:
     def _commanded(self) -> None:
         """Sau mỗi lệnh: báo trạng thái mới và hẹn đối chiếu với công suất."""
         self._candidate = None
+        self._last_command = dt_util.utcnow()
         self._schedule_check()
         self.notify()
 

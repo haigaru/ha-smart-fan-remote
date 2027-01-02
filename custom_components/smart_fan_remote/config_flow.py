@@ -274,10 +274,9 @@ class SettingsSteps:
             values = user_input
             saved = user_input.get(CONF_POWER_ATTRIBUTE, saved)
             watts = [user_input[key] for key in keys if user_input.get(key)]
-            steps = [user_input[CONF_OFF_WATTS], *watts]
             if watts and len(watts) < len(keys):
                 errors["base"] = "watts_incomplete"
-            elif any(low >= high for low, high in zip(steps, steps[1:])):
+            elif watts and (user_input[CONF_OFF_WATTS] >= watts[0] or watts != sorted(watts)):
                 errors["base"] = "watts_not_ascending"
             else:
                 self.conf[CONF_OFF_WATTS] = user_input[CONF_OFF_WATTS]

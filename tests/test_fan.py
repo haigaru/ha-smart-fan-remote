@@ -40,7 +40,7 @@ def test_logic():
     assert speed_presses("cycle",0,2,3)==("toc_do",2)
     assert speed_presses("updown",2,1,5)==("giam",1)
     assert speed_presses("updown",2,4,5)==("tang",2)
-    assert [detect_level(w,2,[20,30,45]) for w in (0,2,3,24,26,44,60)]==[0,0,1,1,2,3,3]
+    assert [detect_level(w,2,[20,30,45],1) for w in (0,2,3,24,26,44,60)]==[0,0,1,1,2,3,3]
 
 async def test_direct(hass):
     e,s=await setup(hass)
@@ -65,6 +65,7 @@ async def test_power(hass):
     assert st(hass).state=="on" and st(hass).attributes["speed_level"]==2
     await fan(hass,"set_percentage",percentage=33); assert s==[("toc_do",2)]
     # lệnh hụt: công suất vẫn số 2 -> trạng thái tự sửa lại
+    hass.states.async_set("sensor.w","31.4",{"unit_of_measurement":"W"})  # ổ cắm báo lại sau lệnh
     await later(hass,11); assert st(hass).attributes["speed_level"]==2
     hass.states.async_set("sensor.w","unavailable"); await later(hass,30); assert st(hass).state=="on"
     hass.states.async_set("sensor.w","0.0004",{"unit_of_measurement":"kW"}); await later(hass,30); assert st(hass).state=="off"
@@ -296,3 +297,22 @@ async def test_power_on_off_only(hass):
     assert st(hass).state=="on" and st(hass).attributes["speed_level"]==3
     hass.states.async_set("sensor.w","0.6",{"unit_of_measurement":"W"}); await hass.async_block_till_done(); await later(hass,11)
     assert st(hass).state=="off"
+
+
+MIDEA=[9,9.6,9.6,38.3,40,46]
+def test_detect_groups():
+    d=lambda w,cur: detect_level(w,3,MIDEA,cur)
+    assert [d(9.6,i) for i in (1,2,3)]==[1,2,3]  # cùng nhóm: giữ số
+    assert [d(w,5) for w in (38.33,41.81)]==[5,5]==[d(38.33,5),d(41.81,5)] and d(41.81,4)==4
+    assert d(0.6,6)==0 and d(9,6)==1 and d(38.33,6)==4 and d(46,2)==6 and d(50.6,5)==6
+
+async def test_hand_remote_and_slow_plug(hass):
+    """Số đo cũ hơn lệnh cuối bị bỏ qua; số đo mới thì kéo trạng thái theo."""
+    w=lambda v: hass.states.async_set("sensor.w",v,{"unit_of_measurement":"W"})
+    w("46"); e,s=await setup(hass,**{**POWER,"off_watts":3,"watts":MIDEA,"speed_count":6,"speed_mode":"updown"})
+    await later(hass,11); assert st(hass).attributes["speed_level"]==6
+    await fan(hass,"turn_off"); await later(hass,11); assert st(hass).state=="off"  # ổ cắm còn báo 46 W
+    w("0.57"); await hass.async_block_till_done(); await later(hass,11); assert st(hass).state=="off"
+    w("38.33"); await hass.async_block_till_done(); await later(hass,11)  # bật bằng remote tay
+    assert st(hass).state=="on" and st(hass).attributes["speed_level"]==4
+    w("9.1"); await hass.async_block_till_done(); await later(hass,11); assert st(hass).attributes["speed_level"]==1

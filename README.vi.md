@@ -79,7 +79,7 @@ Bật **Học từ remote** ở những nút cần học rồi bấm Gửi. Khi 
 
 HA chọn số có mức W gần nhất. Khi quạt chạy gió tự nhiên hoặc gió thoảng, công suất lên xuống liên tục nên chỉ nhận biết được bật hay tắt.
 
-Nếu các số tốn điện gần bằng nhau, để trống tất cả các số. HA sẽ chỉ dùng công suất để biết quạt bật hay tắt.
+Nhờ vậy khi có người bấm remote tay, HA tự nhảy về đúng số. Các số chênh không quá 3 W thì không phân biệt được: HA giữ số đang hiện, và chỉ nhảy khi công suất sang mức khác. Để trống tất cả các số nếu chỉ muốn biết quạt bật hay tắt.
 
 ## Quạt tự tắt màn hình
 

@@ -66,7 +66,7 @@
       },
       "power": {
         "title": "Power at each speed",
-        "description": "Sensor `{sensor}` reads **{current} W** (when this page opened).\n\nRun the fan at each speed, wait about 1 minute, then enter the wattage.\n\nIf the speeds use nearly the same power, **leave all of them empty**: power is then only used to tell on from off.",
+        "description": "Sensor `{sensor}` reads **{current} W** (when this page opened).\n\nRun the fan at each speed, wait about 1 minute, then enter the wattage.\n\nSpeeds may share the same wattage. Speeds within 3 W can't be told apart, so the current speed is kept. **Leave all of them empty** to only tell on from off.",
         "data": {
           "off_watts": "Treat as off at or below",
           "settle_time": "Settling time",
@@ -149,7 +149,7 @@
     "error": {
       "no_way_to_turn_off": "There is no way to turn the fan off: turn on the Off or Power button, or choose a power switch.",
       "light_with_power": "The light distorts the power reading, so it can't be combined with a power sensor.",
-      "watts_not_ascending": "Power must increase: off < speed 1 < speed 2...",
+      "watts_not_ascending": "Power must not decrease: off < speed 1 ≤ speed 2 ≤ speed 3...",
       "invalid_code": "Not a valid Broadlink code.",
       "wrong_code_type": "The code doesn't match the chosen remote type (IR or RF).",
       "no_power_attribute": "This switch has no numeric attribute to read power from.",
@@ -236,7 +236,7 @@
       },
       "power": {
         "title": "Power at each speed",
-        "description": "Sensor `{sensor}` reads **{current} W** (when this page opened).\n\nRun the fan at each speed, wait about 1 minute, then enter the wattage.\n\nIf the speeds use nearly the same power, **leave all of them empty**: power is then only used to tell on from off.",
+        "description": "Sensor `{sensor}` reads **{current} W** (when this page opened).\n\nRun the fan at each speed, wait about 1 minute, then enter the wattage.\n\nSpeeds may share the same wattage. Speeds within 3 W can't be told apart, so the current speed is kept. **Leave all of them empty** to only tell on from off.",
         "data": {
           "off_watts": "Treat as off at or below",
           "settle_time": "Settling time",
@@ -347,7 +347,7 @@
     "error": {
       "no_way_to_turn_off": "There is no way to turn the fan off: turn on the Off or Power button, or choose a power switch.",
       "light_with_power": "The light distorts the power reading, so it can't be combined with a power sensor.",
-      "watts_not_ascending": "Power must increase: off < speed 1 < speed 2...",
+      "watts_not_ascending": "Power must not decrease: off < speed 1 ≤ speed 2 ≤ speed 3...",
       "invalid_code": "Not a valid Broadlink code.",
       "wrong_code_type": "The code doesn't match the chosen remote type (IR or RF).",
       "learn_failed": "Not learned: {error}",

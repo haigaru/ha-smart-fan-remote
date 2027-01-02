@@ -82,7 +82,7 @@ In **Learned code set**, choose the `device` name you used when learning. Comman
 
 The speed with the closest wattage wins. In natural wind and breeze modes the power keeps changing, so only on or off is detected.
 
-If the speeds use nearly the same power, leave all of them empty. Power is then only used to tell on from off.
+This also follows changes made with the handheld remote. Speeds within 3 W of each other can't be told apart: the current speed is kept until the power moves to another level. Leave all of them empty to only tell on from off.
 
 ## Fans that turn off their display
 
